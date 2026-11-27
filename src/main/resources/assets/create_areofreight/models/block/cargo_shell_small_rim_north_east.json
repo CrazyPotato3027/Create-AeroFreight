@@ -1,0 +1,6 @@
+{
+ "parent": "create_aerofreight:block/cargo_rim/north_east",
+ "textures": {
+  "frame": "create_aerofreight:block/cargo_shell_small/shell"
+ }
+}

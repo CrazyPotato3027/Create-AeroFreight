@@ -1,0 +1,14 @@
+/.gradle/
+/build/
+/libs/reference/
+/run/
+/runs/
+/out/
+/.idea/
+*.iml
+*.class
+__pycache__/
+/.gradle-sandbox/
+/.tooling/
+/.tmp/
+/outputs/

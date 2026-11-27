@@ -1,0 +1,160 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "atlas": "create_aerofreight:block/navigation_chamber/navigation_chamber",
+    "particle": "create_aerofreight:block/navigation_chamber/particle"
+  },
+  "elements": [
+    {
+      "from": [
+        11.06,
+        13.05,
+        7
+      ],
+      "to": [
+        15.0,
+        13.99,
+        8.94
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.0,
+            13.25,
+            14.0,
+            13.5
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            13.5,
+            13.25,
+            14.0,
+            13.5
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            13.0,
+            13.25,
+            14.0,
+            13.5
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            13.5,
+            13.25,
+            14.0,
+            13.5
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            14.0,
+            13.25,
+            13.0,
+            13.75
+          ],
+          "texture": "#atlas",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            13.0,
+            13.25,
+            14.0,
+            13.75
+          ],
+          "texture": "#atlas",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "from": [
+        7.2962,
+        13.025,
+        7.41174
+      ],
+      "to": [
+        10.2762,
+        14.03,
+        10.39174
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.25,
+            13.0,
+            12.0,
+            12.25
+          ],
+          "texture": "#atlas",
+          "rotation": 90
+        },
+        "east": {
+          "uv": [
+            13.0,
+            12.0,
+            12.25,
+            12.25
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            13.0,
+            12.25,
+            13.25,
+            13.0
+          ],
+          "texture": "#atlas",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            12.25,
+            13.0,
+            13.0,
+            13.25
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            12.25,
+            12.25,
+            13.0,
+            13.0
+          ],
+          "texture": "#atlas",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            13.0,
+            12.25,
+            12.25,
+            13.0
+          ],
+          "texture": "#atlas",
+          "rotation": 90
+        }
+      },
+      "rotation": {
+        "origin": [
+          13.02884,
+          26.28,
+          15.97116
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    }
+  ]
+}

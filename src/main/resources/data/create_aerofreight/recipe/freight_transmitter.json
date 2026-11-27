@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "T T",
+    "RCL",
+    " B "
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:lightning_rod"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "C": {
+      "item": "create:electron_tube"
+    },
+    "B": {
+      "item": "create:brass_casing"
+    },
+    "L": {
+      "item": "minecraft:green_dye"
+    }
+  },
+  "result": {
+    "id": "create_aerofreight:freight_transmitter",
+    "count": 1
+  }
+}

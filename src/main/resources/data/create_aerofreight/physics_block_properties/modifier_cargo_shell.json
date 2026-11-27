@@ -1,0 +1,19 @@
+{
+  "selector": "create_aerofreight:modifier_cargo_shell",
+  "properties": {
+    "sable:mass": 2.0,
+    "sable:friction": 0.6,
+    "sable:restitution": 0.0
+  },
+  "overrides": {
+    "friction=slippery": {"sable:friction": 0.0},
+    "friction=grippy": {"sable:friction": 1.2},
+    "friction=sticky": {"sable:friction": 1.65},
+    "mass=extreme_light": {"sable:mass": 0.25},
+    "mass=ultralight": {"sable:mass": 0.5},
+    "mass=light": {"sable:mass": 1.0},
+    "mass=heavy": {"sable:mass": 4.0},
+    "mass=ultraheavy": {"sable:mass": 8.0},
+    "elasticity=bouncy": {"sable:restitution": 0.5}
+  }
+}

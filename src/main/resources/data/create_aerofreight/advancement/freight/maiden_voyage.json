@@ -1,0 +1,28 @@
+{
+  "parent": "create_aerofreight:freight/first_order",
+  "display": {
+    "icon": {
+      "id": "create_aerofreight:cargo_shell_small"
+    },
+    "title": {
+      "translate": "advancements.create_aerofreight.maiden_voyage.title"
+    },
+    "description": {
+      "translate": "advancements.create_aerofreight.maiden_voyage.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "complete_order": {
+      "trigger": "create_aerofreight:freight_action",
+      "conditions": {
+        "action": "complete_order"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "complete_order"
+    ]
+  ]
+}

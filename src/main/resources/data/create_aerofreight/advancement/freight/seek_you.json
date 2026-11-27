@@ -1,0 +1,28 @@
+{
+  "parent": "create_aerofreight:freight/maiden_voyage",
+  "display": {
+    "icon": {
+      "id": "create_aerofreight:freight_transmitter"
+    },
+    "title": {
+      "translate": "advancements.create_aerofreight.seek_you.title"
+    },
+    "description": {
+      "translate": "advancements.create_aerofreight.seek_you.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "start_broadcast": {
+      "trigger": "create_aerofreight:freight_action",
+      "conditions": {
+        "action": "start_broadcast"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "start_broadcast"
+    ]
+  ]
+}

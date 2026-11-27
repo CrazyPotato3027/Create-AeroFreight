@@ -1,0 +1,29 @@
+{
+  "parent": "create_aerofreight:freight/maiden_voyage",
+  "display": {
+    "icon": {
+      "id": "minecraft:clock"
+    },
+    "title": {
+      "translate": "advancements.create_aerofreight.against_the_clock.title"
+    },
+    "description": {
+      "translate": "advancements.create_aerofreight.against_the_clock.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "complete_express_on_time": {
+      "trigger": "create_aerofreight:freight_action",
+      "conditions": {
+        "action": "complete_express_on_time"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "complete_express_on_time"
+    ]
+  ]
+}

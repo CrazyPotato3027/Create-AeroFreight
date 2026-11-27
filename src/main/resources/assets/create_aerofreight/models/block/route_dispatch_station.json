@@ -1,0 +1,323 @@
+{
+  "textures": {
+    "t0": "create_aerofreight:block/route_dispatch_station/base_edge",
+    "t1": "create_aerofreight:block/route_dispatch_station/base_plate",
+    "t2": "create_aerofreight:block/route_dispatch_station/cabinet_wood",
+    "t3": "create_aerofreight:block/route_dispatch_station/cap",
+    "t4": "create_aerofreight:block/route_dispatch_station/route_panel",
+    "t5": "create_aerofreight:block/route_dispatch_station/service_hatch",
+    "particle": "create_aerofreight:block/route_dispatch_station/cabinet_wood"
+  },
+  "elements": [
+    {
+      "name": "基座",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        4,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#t0"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#t0"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#t0"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#t0"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#t1"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#t1",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "深木柜身",
+      "from": [
+        2,
+        4,
+        2
+      ],
+      "to": [
+        14,
+        14,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            12,
+            10
+          ],
+          "texture": "#t2"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            12,
+            10
+          ],
+          "texture": "#t2"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            12,
+            10
+          ],
+          "texture": "#t2"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            12,
+            10
+          ],
+          "texture": "#t2"
+        }
+      }
+    },
+    {
+      "name": "黄铜包边顶盖",
+      "from": [
+        1,
+        14,
+        1
+      ],
+      "to": [
+        15,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            14,
+            14,
+            16
+          ],
+          "texture": "#t3"
+        },
+        "east": {
+          "uv": [
+            0,
+            14,
+            14,
+            16
+          ],
+          "texture": "#t3"
+        },
+        "south": {
+          "uv": [
+            0,
+            14,
+            14,
+            16
+          ],
+          "texture": "#t3"
+        },
+        "west": {
+          "uv": [
+            0,
+            14,
+            14,
+            16
+          ],
+          "texture": "#t3"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            14,
+            14
+          ],
+          "texture": "#t3"
+        },
+        "down": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#t1"
+        }
+      }
+    },
+    {
+      "name": "双向线路牌",
+      "from": [
+        3,
+        5,
+        1
+      ],
+      "to": [
+        13,
+        13,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            10,
+            8
+          ],
+          "texture": "#t4"
+        },
+        "east": {
+          "uv": [
+            11,
+            0,
+            12,
+            8
+          ],
+          "texture": "#t4"
+        },
+        "west": {
+          "uv": [
+            10,
+            0,
+            11,
+            8
+          ],
+          "texture": "#t4"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            10,
+            9
+          ],
+          "texture": "#t4"
+        },
+        "down": {
+          "uv": [
+            0,
+            9,
+            10,
+            10
+          ],
+          "texture": "#t4"
+        }
+      }
+    },
+    {
+      "name": "浅灰蓝检修盖",
+      "from": [
+        4,
+        6,
+        14
+      ],
+      "to": [
+        12,
+        12,
+        15
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            9,
+            0,
+            10,
+            6
+          ],
+          "texture": "#t5"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            8,
+            6
+          ],
+          "texture": "#t5"
+        },
+        "west": {
+          "uv": [
+            8,
+            0,
+            9,
+            6
+          ],
+          "texture": "#t5"
+        },
+        "up": {
+          "uv": [
+            0,
+            6,
+            8,
+            7
+          ],
+          "texture": "#t5"
+        },
+        "down": {
+          "uv": [
+            0,
+            7,
+            8,
+            8
+          ],
+          "texture": "#t5"
+        }
+      }
+    }
+  ]
+}

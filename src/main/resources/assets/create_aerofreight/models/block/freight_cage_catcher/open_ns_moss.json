@@ -1,0 +1,6 @@
+{
+  "parent": "create_aerofreight:block/freight_cage_catcher/open_ns",
+  "textures": {
+    "cover": "create_aerofreight:block/freight_cage_catcher/cover_moss"
+  }
+}

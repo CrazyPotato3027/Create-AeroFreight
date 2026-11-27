@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "create_aerofreight:block/dispatch_station/back",
+    "south": "create_aerofreight:block/dispatch_station/front",
+    "east": "create_aerofreight:block/dispatch_station/right",
+    "west": "create_aerofreight:block/dispatch_station/left",
+    "up": "create_aerofreight:block/dispatch_station/top",
+    "down": "create_aerofreight:block/dispatch_station/bottom",
+    "particle": "create_aerofreight:block/dispatch_station/right"
+  }
+}

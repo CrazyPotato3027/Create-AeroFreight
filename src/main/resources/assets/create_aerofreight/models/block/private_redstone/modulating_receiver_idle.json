@@ -1,0 +1,706 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "alloy": "create_aerofreight:block/private_redstone/modulating_receiver/alloy",
+    "alloy_underside": "create_aerofreight:block/private_redstone/modulating_receiver/alloy_underside",
+    "wood_signal_idle": "create_aerofreight:block/private_redstone/modulating_receiver/wood_signal_idle",
+    "wood": "create_aerofreight:block/private_redstone/modulating_receiver/wood",
+    "amethyst_trim": "create_aerofreight:block/private_redstone/modulating_receiver/amethyst_trim",
+    "brass": "create_aerofreight:block/private_redstone/modulating_receiver/brass",
+    "crystal": "create_aerofreight:block/private_redstone/modulating_receiver/crystal_idle",
+    "slot": "create_aerofreight:block/private_redstone/modulating_receiver/slot",
+    "particle": "#alloy"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        45,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        1,
+        15
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            14,
+            1
+          ],
+          "texture": "#alloy"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            14,
+            1
+          ],
+          "texture": "#alloy"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            14,
+            1
+          ],
+          "texture": "#alloy"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            14,
+            1
+          ],
+          "texture": "#alloy"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            14,
+            14
+          ],
+          "texture": "#alloy"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            14,
+            14
+          ],
+          "texture": "#alloy_underside"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        1,
+        2
+      ],
+      "to": [
+        15,
+        2.75,
+        14
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            14,
+            12,
+            15.75
+          ],
+          "texture": "#wood_signal_idle"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            14,
+            1.75
+          ],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [
+            0,
+            14,
+            12,
+            15.75
+          ],
+          "texture": "#wood_signal_idle"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            14,
+            1.75
+          ],
+          "texture": "#wood"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            12,
+            14
+          ],
+          "texture": "#wood_signal_idle",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            12,
+            14
+          ],
+          "texture": "#wood",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        1,
+        1
+      ],
+      "to": [
+        15,
+        2.75,
+        2
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            1,
+            1,
+            2.75
+          ],
+          "texture": "#amethyst_trim"
+        },
+        "south": {
+          "uv": [
+            0,
+            1,
+            14,
+            2.75
+          ],
+          "texture": "#amethyst_trim"
+        },
+        "west": {
+          "uv": [
+            0,
+            1,
+            1,
+            2.75
+          ],
+          "texture": "#amethyst_trim"
+        },
+        "north": {
+          "uv": [
+            0,
+            1,
+            14,
+            2.75
+          ],
+          "texture": "#amethyst_trim"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1,
+            14
+          ],
+          "texture": "#amethyst_trim",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            0,
+            1,
+            1,
+            15
+          ],
+          "texture": "#amethyst_trim",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        1,
+        14
+      ],
+      "to": [
+        15,
+        2.75,
+        15
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            1,
+            1,
+            2.75
+          ],
+          "texture": "#amethyst_trim"
+        },
+        "south": {
+          "uv": [
+            0,
+            1,
+            14,
+            2.75
+          ],
+          "texture": "#amethyst_trim"
+        },
+        "west": {
+          "uv": [
+            0,
+            1,
+            1,
+            2.75
+          ],
+          "texture": "#amethyst_trim"
+        },
+        "north": {
+          "uv": [
+            0,
+            1,
+            14,
+            2.75
+          ],
+          "texture": "#amethyst_trim"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1,
+            14
+          ],
+          "texture": "#amethyst_trim",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            0,
+            1,
+            1,
+            15
+          ],
+          "texture": "#amethyst_trim",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        2.75,
+        6
+      ],
+      "to": [
+        10,
+        4.25,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            1,
+            4,
+            2.5
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            1,
+            4,
+            2.5
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            1,
+            4,
+            2.5
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            1,
+            4,
+            2.5
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            0,
+            1,
+            4,
+            5
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        4.25,
+        7
+      ],
+      "to": [
+        9,
+        10.8,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13,
+            0,
+            15,
+            6.550000000000001
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            13,
+            0,
+            15,
+            6.550000000000001
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            13,
+            0,
+            15,
+            6.550000000000001
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            13,
+            0,
+            15,
+            6.550000000000001
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        10.8,
+        7
+      ],
+      "to": [
+        9,
+        12.8,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ],
+          "texture": "#crystal"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ],
+          "texture": "#crystal"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ],
+          "texture": "#crystal"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ],
+          "texture": "#crystal"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            2,
+            10
+          ],
+          "texture": "#crystal"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#crystal"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        2.75,
+        11
+      ],
+      "to": [
+        15,
+        3,
+        15
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            4,
+            0.25
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            4,
+            0.25
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            4,
+            0.25
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            4,
+            0.25
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ],
+          "texture": "#slot",
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        2.75,
+        1
+      ],
+      "to": [
+        15,
+        3,
+        5
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            4,
+            0.25
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            4,
+            0.25
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            4,
+            0.25
+          ],
+          "texture": "#brass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            4,
+            0.25
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            4
+          ],
+          "texture": "#slot",
+          "rotation": 90
+        }
+      }
+    }
+  ]
+}

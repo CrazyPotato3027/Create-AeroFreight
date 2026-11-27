@@ -1,0 +1,45 @@
+{
+  "parent": "create_aerofreight:freight/maiden_voyage",
+  "display": {
+    "icon": {
+      "id": "create_aerofreight:packing_machine"
+    },
+    "title": {
+      "translate": "advancements.create_aerofreight.standardized.title"
+    },
+    "description": {
+      "translate": "advancements.create_aerofreight.standardized.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "get_packing_machine": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_aerofreight:packing_machine"
+          }
+        ]
+      }
+    },
+    "get_packed_cargo": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_aerofreight:packed_cargo"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "get_packing_machine"
+    ],
+    [
+      "get_packed_cargo"
+    ]
+  ]
+}

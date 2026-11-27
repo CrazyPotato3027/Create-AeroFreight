@@ -1,0 +1,32 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "cn.blockforge.generated.createareofreight.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "worldgen.ChunkGeneratorMixin",
+    "worldgen.ChunkAccessAccessor",
+    "worldgen.SinglePoolElementAccessor",
+    "worldgen.StructureTemplateAccessor",
+    "sable.SubLevelHoldingChunkMapMixin",
+    "sable.SubLevelUnloadMixin",
+    "entity.MobAmbientSoundInvoker",
+    "entity.LivingSoundVolumeInvoker",
+    "create.BlazeBurnerFreightMixin",
+    "create.BlockEntityUpdateTagMixin",
+    "create.SmartBlockEntityFreightSyncMixin"
+  ],
+  "client": [
+    "client.FontSetsAccessor",
+    "client.PrivateModulatingScreenMixin",
+    "client.PrivateTypewriterScreenMixin",
+    "client.TypewriterKeyboardMixin",
+    "create.BlazeBurnerFreightLifecycleMixin",
+    "create.BlazeBurnerFreightClientSyncMixin",
+    "create.SmartBlockEntityFreightClientSyncMixin",
+    "create.BlazeBurnerRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

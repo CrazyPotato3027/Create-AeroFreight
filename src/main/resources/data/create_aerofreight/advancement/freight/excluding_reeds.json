@@ -1,0 +1,27 @@
+{
+  "parent": "create_aerofreight:freight/root",
+  "display": {
+    "icon": {
+      "id": "create_aerofreight:freight_cage"
+    },
+    "title": {
+      "translate": "advancements.create_aerofreight.excluding_reeds.title"
+    },
+    "description": {
+      "translate": "advancements.create_aerofreight.excluding_reeds.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "obtain_freight_cage": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_aerofreight:freight_cage"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "R",
+    "N",
+    "C"
+  ],
+  "key": {
+    "R": {
+      "item": "simulated:modulating_linked_receiver"
+    },
+    "N": {
+      "item": "simulated:navigation_table"
+    },
+    "C": {
+      "item": "create:chute"
+    }
+  },
+  "result": {
+    "id": "create_aerofreight:navigation_chamber",
+    "count": 1
+  }
+}

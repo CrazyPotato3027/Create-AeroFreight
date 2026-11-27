@@ -1,0 +1,6 @@
+// SPDX-License-Identifier: MPL-2.0
+
+pluginManagement {
+    repositories { gradlePluginPortal(); maven { url = 'https://maven.neoforged.net/releases' } }
+}
+rootProject.name = 'Create-AeroFreight'

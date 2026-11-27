@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": ["ILI", "PEP", "CSC"],
+  "key": {
+    "I": {"item": "create:iron_sheet"},
+    "L": {"item": "simulated:laser_pointer"},
+    "P": {"item": "create:precision_mechanism"},
+    "E": {"item": "minecraft:ender_pearl"},
+    "C": {"item": "create:brass_casing"},
+    "S": {"item": "create:shaft"}
+  },
+  "result": {"id": "create_aerofreight:physics_tractor", "count": 1}
+}

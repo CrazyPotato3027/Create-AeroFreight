@@ -1,0 +1,6 @@
+{
+  "parent": "create_aerofreight:block/route_dispatch_station",
+  "textures": {
+    "t3": "create_aerofreight:block/player_dedicated_line_station/cap"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "facing=north,powered=false": {
+      "model": "create_aerofreight:block/traction_anchor_inactive"
+    },
+    "facing=east,powered=false": {
+      "model": "create_aerofreight:block/traction_anchor_inactive"
+    },
+    "facing=south,powered=false": {
+      "model": "create_aerofreight:block/traction_anchor_inactive"
+    },
+    "facing=west,powered=false": {
+      "model": "create_aerofreight:block/traction_anchor_inactive"
+    },
+    "facing=up,powered=false": {
+      "model": "create_aerofreight:block/traction_anchor_inactive"
+    },
+    "facing=down,powered=false": {
+      "model": "create_aerofreight:block/traction_anchor_inactive"
+    },
+    "facing=north,powered=true": {
+      "model": "create_aerofreight:block/traction_anchor_active"
+    },
+    "facing=east,powered=true": {
+      "model": "create_aerofreight:block/traction_anchor_active"
+    },
+    "facing=south,powered=true": {
+      "model": "create_aerofreight:block/traction_anchor_active"
+    },
+    "facing=west,powered=true": {
+      "model": "create_aerofreight:block/traction_anchor_active"
+    },
+    "facing=up,powered=true": {
+      "model": "create_aerofreight:block/traction_anchor_active"
+    },
+    "facing=down,powered=true": {
+      "model": "create_aerofreight:block/traction_anchor_active"
+    }
+  }
+}

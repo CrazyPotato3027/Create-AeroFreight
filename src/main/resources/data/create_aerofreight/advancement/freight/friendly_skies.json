@@ -1,0 +1,28 @@
+{
+  "parent": "create_aerofreight:freight/berth_reserved",
+  "display": {
+    "icon": {
+      "id": "create_aerofreight:friendship_card"
+    },
+    "title": {
+      "translate": "advancements.create_aerofreight.friendly_skies.title"
+    },
+    "description": {
+      "translate": "advancements.create_aerofreight.friendly_skies.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "add_friend_station": {
+      "trigger": "create_aerofreight:freight_action",
+      "conditions": {
+        "action": "add_friend_station"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "add_friend_station"
+    ]
+  ]
+}

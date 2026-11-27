@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "base": "create_aerofreight:block/freight_platform/base",
+    "particle": "create_aerofreight:block/freight_platform/base"
+  },
+  "elements": [{
+    "from": [0, 0, 0], "to": [16, 15.84, 16],
+    "faces": {
+      "north": { "texture": "#base", "cullface": "north" },
+      "south": { "texture": "#base", "cullface": "south" },
+      "east": { "texture": "#base", "cullface": "east" },
+      "west": { "texture": "#base", "cullface": "west" },
+      "up": { "texture": "#base" },
+      "down": { "texture": "#base", "cullface": "down" }
+    }
+  }]
+}

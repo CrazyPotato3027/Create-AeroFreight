@@ -1,0 +1,3864 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "layer": "single"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/single",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "layer": "middle",
+        "section": "interior|narrow"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/empty",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "layer": "bottom|cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/floor",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "layer": "top|cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/roof",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "layer": "cap|bottom|middle|top",
+        "door": "true"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/door",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "layer": "bottom|cap",
+        "section": "left|front_left|back_left|right|front_right|back_right|narrow"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/beams",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "layer": "top|cap",
+        "section": "left|front_left|back_left|narrow"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/rib_left",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "layer": "top|cap",
+        "section": "right|front_right|back_right|narrow"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/rib_right",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_cap",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_cap",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_cap",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_cap",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_middle",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_middle",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_middle",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_middle",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_middle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_middle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_middle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_middle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_middle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_middle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_middle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_middle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "front_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "section": "back_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "layer": "single"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/single",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "layer": "middle",
+        "section": "interior|narrow"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/empty",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "layer": "bottom|cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/floor",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "layer": "top|cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/roof",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "layer": "cap|bottom|middle|top",
+        "door": "true"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/door",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "layer": "bottom|cap",
+        "section": "left|front_left|back_left|right|front_right|back_right|narrow"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/beams",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "layer": "top|cap",
+        "section": "left|front_left|back_left|narrow"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/rib_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "layer": "top|cap",
+        "section": "right|front_right|back_right|narrow"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/rib_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_middle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_middle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_middle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_middle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_middle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_middle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_middle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_middle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_cap",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_cap",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_cap",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_cap",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_middle",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_middle",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_middle",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_middle",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "front_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "section": "back_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "layer": "single"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/single",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "layer": "middle",
+        "section": "interior|narrow"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/empty",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "layer": "bottom|cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/floor",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "layer": "top|cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/roof",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "layer": "cap|bottom|middle|top",
+        "door": "true"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/door",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "layer": "bottom|cap",
+        "section": "left|front_left|back_left|right|front_right|back_right|narrow"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/beams",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "layer": "top|cap",
+        "section": "left|front_left|back_left|narrow"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/rib_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "layer": "top|cap",
+        "section": "right|front_right|back_right|narrow"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/rib_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_middle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_middle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_middle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_middle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_cap",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_cap",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_cap",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_cap",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_middle",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_middle",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_middle",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_middle",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_middle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_middle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_middle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_middle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "front_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "section": "back_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "layer": "single"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/single",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "layer": "middle",
+        "section": "interior|narrow"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/empty",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "layer": "bottom|cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/floor",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "layer": "top|cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/roof",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "layer": "cap|bottom|middle|top",
+        "door": "true"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/door",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "layer": "bottom|cap",
+        "section": "left|front_left|back_left|right|front_right|back_right|narrow"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/beams",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "layer": "top|cap",
+        "section": "left|front_left|back_left|narrow"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/rib_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "layer": "top|cap",
+        "section": "right|front_right|back_right|narrow"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/rib_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "narrow",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_narrow_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "narrow",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_middle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_cap",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_cap",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_cap",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_cap",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_middle",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_middle",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_middle",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_middle",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_right",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_right",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_middle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_middle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_middle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_right",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_middle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_right",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_left",
+        "layer": "cap"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_left",
+        "layer": "bottom"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_middle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_middle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_middle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_left",
+        "layer": "middle"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_middle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_start_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "front_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/wall_end_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "section": "back_left",
+        "layer": "top"
+      },
+      "apply": {
+        "model": "create_aerofreight:block/freight_cage/post_top",
+        "y": 180
+      }
+    }
+  ]
+}

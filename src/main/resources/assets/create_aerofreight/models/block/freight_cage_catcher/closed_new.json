@@ -1,0 +1,157 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create_aerofreight:block/freight_cage_catcher/rim",
+    "bottom": "create_aerofreight:block/freight_cage_catcher/bottom",
+    "cover": "create_aerofreight:block/freight_cage_catcher/cover_hay",
+    "rim": "create_aerofreight:block/freight_cage_catcher/rim",
+    "rim_top": "create_aerofreight:block/freight_cage_catcher/rim_top",
+    "shell_00": "create_aerofreight:block/freight_cage_catcher/shell_00",
+    "well_00": "create_aerofreight:block/freight_cage_catcher/well_00",
+    "work_00": "create_aerofreight:block/freight_cage_catcher/work_00_off"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#shell_00",
+          "uv": [
+            0,
+            8,
+            16,
+            16
+          ],
+          "cullface": "south"
+        },
+        "down": {
+          "texture": "#bottom",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        8,
+        0
+      ],
+      "to": [
+        16,
+        12,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#well_00",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        12,
+        15
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rim",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#work_00",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "cullface": "south"
+        },
+        "up": {
+          "texture": "#rim_top",
+          "uv": [
+            0,
+            15,
+            16,
+            16
+          ],
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        15,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        15
+      ],
+      "faces": {
+        "south": {
+          "texture": "#rim",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#cover",
+          "uv": [
+            0,
+            0,
+            16,
+            15
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#rim",
+          "uv": [
+            0,
+            1,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

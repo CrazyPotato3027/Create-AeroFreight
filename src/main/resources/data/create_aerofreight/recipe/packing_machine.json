@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["IFI", "ABA", "IRI"],
+  "key": {
+    "I": {"item": "create:brass_ingot"},
+    "F": {"item": "create:brass_casing"},
+    "A": {"item": "create:precision_mechanism"},
+    "B": {"item": "minecraft:barrel"},
+    "R": {"item": "minecraft:redstone"}
+  },
+  "result": {"id": "create_aerofreight:packing_machine", "count": 1}
+}

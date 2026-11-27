@@ -1,0 +1,68 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "key": "create_aerofreight:block/private_redstone/typewriter/key",
+    "particle": "create_aerofreight:block/private_redstone/typewriter/key"
+  },
+  "elements": [
+    {
+      "from": [
+        10.9,
+        3.55,
+        4.1
+      ],
+      "to": [
+        12.3,
+        4.5,
+        5.35
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            13,
+            2,
+            15
+          ],
+          "texture": "#key"
+        },
+        "east": {
+          "uv": [
+            0,
+            13,
+            2,
+            15
+          ],
+          "texture": "#key"
+        },
+        "south": {
+          "uv": [
+            0,
+            13,
+            2,
+            15
+          ],
+          "texture": "#key"
+        },
+        "west": {
+          "uv": [
+            0,
+            13,
+            2,
+            15
+          ],
+          "texture": "#key"
+        },
+        "up": {
+          "uv": [
+            0,
+            11,
+            2,
+            13
+          ],
+          "texture": "#key"
+        }
+      }
+    }
+  ]
+}

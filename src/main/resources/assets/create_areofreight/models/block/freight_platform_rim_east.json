@@ -1,0 +1,5 @@
+{
+  "parent": "create_aerofreight:block/freight_platform_rim_west",
+  "textures": { "particle": "create_aerofreight:block/freight_platform/base" },
+  "display": { "thirdperson_righthand": { "rotation": [0, 180, 0] } }
+}

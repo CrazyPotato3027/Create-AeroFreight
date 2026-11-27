@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "create_aerofreight:freight_platform",
+    "create_aerofreight:player_dispatch_station",
+    "create_aerofreight:player_dedicated_line_station",
+    "create_aerofreight:packing_machine",
+    "create_aerofreight:order_machine",
+    "create_aerofreight:cargo_shell_small",
+    "create_aerofreight:cargo_shell_medium",
+    "create_aerofreight:cargo_shell_large",
+    "create_aerofreight:cargo_shell_yellow",
+    "create_aerofreight:modifier_cargo_shell",
+    "create_aerofreight:cargo_frame",
+    "create_aerofreight:freight_docking_interface",
+    "create_aerofreight:physics_tractor",
+    "create_aerofreight:traction_anchor",
+    "create_aerofreight:freight_transmitter",
+    "create_aerofreight:freight_receiver"
+  ]
+}

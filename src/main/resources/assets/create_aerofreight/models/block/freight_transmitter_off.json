@@ -1,0 +1,6 @@
+{
+  "parent": "create_aerofreight:block/freight_transmitter",
+  "textures": {
+    "3": "create_aerofreight:block/freight_radio/transmitter_front_off"
+  }
+}

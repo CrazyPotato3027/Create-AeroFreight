@@ -1,0 +1,88 @@
+{
+  "variants": {
+    "facing=north,powered=false,receiver=false": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_idle"
+    },
+    "facing=north,powered=false,receiver=true": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_idle"
+    },
+    "facing=north,powered=true,receiver=false": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_powered"
+    },
+    "facing=north,powered=true,receiver=true": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_powered"
+    },
+    "facing=east,powered=false,receiver=false": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_idle",
+      "y": 90
+    },
+    "facing=east,powered=false,receiver=true": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_idle",
+      "y": 90
+    },
+    "facing=east,powered=true,receiver=false": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_powered",
+      "y": 90
+    },
+    "facing=east,powered=true,receiver=true": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_powered",
+      "y": 90
+    },
+    "facing=south,powered=false,receiver=false": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_idle",
+      "y": 180
+    },
+    "facing=south,powered=false,receiver=true": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_idle",
+      "y": 180
+    },
+    "facing=south,powered=true,receiver=false": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_powered",
+      "y": 180
+    },
+    "facing=south,powered=true,receiver=true": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_powered",
+      "y": 180
+    },
+    "facing=west,powered=false,receiver=false": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_idle",
+      "y": 270
+    },
+    "facing=west,powered=false,receiver=true": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_idle",
+      "y": 270
+    },
+    "facing=west,powered=true,receiver=false": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_powered",
+      "y": 270
+    },
+    "facing=west,powered=true,receiver=true": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_powered",
+      "y": 270
+    },
+    "facing=up,powered=false,receiver=false": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_idle"
+    },
+    "facing=up,powered=false,receiver=true": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_idle"
+    },
+    "facing=up,powered=true,receiver=false": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_powered"
+    },
+    "facing=up,powered=true,receiver=true": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_powered"
+    },
+    "facing=down,powered=false,receiver=false": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_idle"
+    },
+    "facing=down,powered=false,receiver=true": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_idle"
+    },
+    "facing=down,powered=true,receiver=false": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_powered"
+    },
+    "facing=down,powered=true,receiver=true": {
+      "model": "create_aerofreight:block/private_redstone/typewriter_powered"
+    }
+  }
+}

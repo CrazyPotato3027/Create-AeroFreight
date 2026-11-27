@@ -1,0 +1,364 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create_aerofreight:block/freight_cage_catcher/rim",
+    "bottom": "create_aerofreight:block/freight_cage_catcher/bottom",
+    "cover": "create_aerofreight:block/freight_cage_catcher/cover_hay",
+    "rim": "create_aerofreight:block/freight_cage_catcher/rim",
+    "rim_top": "create_aerofreight:block/freight_cage_catcher/rim_top",
+    "shell_01": "create_aerofreight:block/freight_cage_catcher/shell_01",
+    "shell_10": "create_aerofreight:block/freight_cage_catcher/shell_10",
+    "shell_11": "create_aerofreight:block/freight_cage_catcher/shell_11",
+    "well_11": "create_aerofreight:block/freight_cage_catcher/well_11",
+    "work_01": "create_aerofreight:block/freight_cage_catcher/work_01_off",
+    "work_10": "create_aerofreight:block/freight_cage_catcher/work_10_off",
+    "work_11": "create_aerofreight:block/freight_cage_catcher/work_11_off"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shell_11",
+          "uv": [
+            0,
+            8,
+            16,
+            16
+          ],
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#shell_01",
+          "uv": [
+            0,
+            8,
+            16,
+            16
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#shell_10",
+          "uv": [
+            0,
+            8,
+            16,
+            16
+          ],
+          "cullface": "west"
+        },
+        "down": {
+          "texture": "#bottom",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        8,
+        0
+      ],
+      "to": [
+        16,
+        12,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#well_11",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        12,
+        0
+      ],
+      "to": [
+        1,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#work_11",
+          "uv": [
+            15,
+            0,
+            16,
+            4
+          ],
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#rim",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#work_10",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#rim_top",
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ],
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        12,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#work_11",
+          "uv": [
+            0,
+            0,
+            1,
+            4
+          ],
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#work_01",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#rim",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#rim_top",
+          "uv": [
+            15,
+            0,
+            16,
+            16
+          ],
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        12,
+        0
+      ],
+      "to": [
+        15,
+        16,
+        1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#work_11",
+          "uv": [
+            1,
+            0,
+            15,
+            4
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#rim",
+          "uv": [
+            1,
+            0,
+            15,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#rim",
+          "uv": [
+            15,
+            0,
+            16,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#rim",
+          "uv": [
+            0,
+            0,
+            1,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#rim_top",
+          "uv": [
+            1,
+            0,
+            15,
+            1
+          ],
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        15,
+        1
+      ],
+      "to": [
+        15,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rim",
+          "uv": [
+            1,
+            0,
+            15,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#rim",
+          "uv": [
+            0,
+            0,
+            15,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#rim",
+          "uv": [
+            1,
+            0,
+            16,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#cover",
+          "uv": [
+            1,
+            1,
+            15,
+            16
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#rim",
+          "uv": [
+            1,
+            0,
+            15,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        12,
+        1
+      ],
+      "to": [
+        2,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rim",
+          "uv": [
+            14,
+            1,
+            15,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#rim",
+          "uv": [
+            0,
+            1,
+            15,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#rim",
+          "uv": [
+            1,
+            1,
+            16,
+            4
+          ]
+        }
+      }
+    }
+  ]
+}

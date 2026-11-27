@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "create_aerofreight:cargo_shell_medium",
+    "create_aerofreight:cargo_shell_large",
+    "create_aerofreight:cargo_shell_yellow"
+  ]
+}

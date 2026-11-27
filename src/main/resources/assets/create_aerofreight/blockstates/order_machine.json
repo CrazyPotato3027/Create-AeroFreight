@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model": "create_aerofreight:block/order_machine"},
+    "facing=east": {"model": "create_aerofreight:block/order_machine", "y": 90},
+    "facing=south": {"model": "create_aerofreight:block/order_machine", "y": 180},
+    "facing=west": {"model": "create_aerofreight:block/order_machine", "y": 270}
+  }
+}

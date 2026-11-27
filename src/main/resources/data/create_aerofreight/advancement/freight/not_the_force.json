@@ -1,0 +1,32 @@
+{
+  "parent": "create_aerofreight:freight/maiden_voyage",
+  "display": {
+    "icon": {
+      "id": "create_aerofreight:physics_tractor"
+    },
+    "title": {
+      "translate": "advancements.create_aerofreight.not_the_force.title"
+    },
+    "description": {
+      "translate": "advancements.create_aerofreight.not_the_force.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "get_physics_tractor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_aerofreight:physics_tractor"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "get_physics_tractor"
+    ]
+  ]
+}

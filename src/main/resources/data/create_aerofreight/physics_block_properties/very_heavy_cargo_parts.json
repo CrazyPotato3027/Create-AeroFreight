@@ -1,0 +1,6 @@
+{
+  "selector": "#create_aerofreight:very_heavy_cargo_parts",
+  "properties": {
+    "sable:mass": 4.0
+  }
+}

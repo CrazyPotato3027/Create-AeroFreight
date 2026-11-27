@@ -1,0 +1,41 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "ring_cutout": "create_aerofreight:block/private_redstone/modulating_receiver/ring_cutout",
+    "particle": "#ring_cutout"
+  },
+  "elements": [
+    {
+      "from": [
+        4.5,
+        4,
+        4.5
+      ],
+      "to": [
+        11.5,
+        4,
+        11.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            7,
+            7
+          ],
+          "texture": "#ring_cutout"
+        },
+        "down": {
+          "uv": [
+            0,
+            7,
+            7,
+            0
+          ],
+          "texture": "#ring_cutout"
+        }
+      }
+    }
+  ]
+}

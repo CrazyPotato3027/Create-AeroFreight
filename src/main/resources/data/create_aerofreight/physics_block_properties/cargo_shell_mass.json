@@ -1,0 +1,6 @@
+{
+  "selector": "#create_aerofreight:cargo_shells",
+  "properties": {
+    "sable:mass": 2.0
+  }
+}

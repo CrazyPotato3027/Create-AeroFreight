@@ -1,0 +1,1909 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"textures": {
+		"0": "create_aerofreight:block/freight_radio/casing_top",
+		"1": "create_aerofreight:block/freight_radio/casing_side",
+		"2": "create_aerofreight:block/freight_radio/casing_bottom",
+		"3": "create_aerofreight:block/freight_radio/transmitter_front",
+		"4": "create_aerofreight:block/freight_radio/hardware_iron",
+		"5": "create_aerofreight:block/freight_radio/hardware_brass",
+		"6": "create_aerofreight:block/freight_radio/hardware_ceramic",
+		"7": "create_aerofreight:block/freight_radio/hardware_steel",
+		"8": "create_aerofreight:block/freight_radio/handset_face",
+		"particle": "create_aerofreight:block/freight_radio/casing_side"
+	},
+	"elements": [
+		{
+			"name": "Lower brass lip",
+			"from": [
+				0,
+				0,
+				0
+			],
+			"to": [
+				16,
+				1,
+				16
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						7,
+						16,
+						8
+					],
+					"texture": "#3"
+				},
+				"east": {
+					"uv": [
+						0,
+						7,
+						16,
+						8
+					],
+					"texture": "#1"
+				},
+				"south": {
+					"uv": [
+						0,
+						7,
+						16,
+						8
+					],
+					"texture": "#1"
+				},
+				"west": {
+					"uv": [
+						0,
+						7,
+						16,
+						8
+					],
+					"texture": "#1"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#0"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#2",
+					"cullface": "down"
+				}
+			}
+		},
+		{
+			"name": "Upper brass lip and deck",
+			"from": [
+				0,
+				7,
+				0
+			],
+			"to": [
+				16,
+				8,
+				16
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						16,
+						1
+					],
+					"texture": "#3"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						16,
+						1
+					],
+					"texture": "#1"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						16,
+						1
+					],
+					"texture": "#1"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						16,
+						1
+					],
+					"texture": "#1"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#0"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#2"
+				}
+			}
+		},
+		{
+			"name": "Recessed casing",
+			"from": [
+				1,
+				1,
+				1
+			],
+			"to": [
+				15,
+				7,
+				15
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						1,
+						1,
+						15,
+						7
+					],
+					"texture": "#3"
+				},
+				"east": {
+					"uv": [
+						1,
+						1,
+						15,
+						7
+					],
+					"texture": "#1"
+				},
+				"south": {
+					"uv": [
+						1,
+						1,
+						15,
+						7
+					],
+					"texture": "#1"
+				},
+				"west": {
+					"uv": [
+						1,
+						1,
+						15,
+						7
+					],
+					"texture": "#1"
+				}
+			}
+		},
+		{
+			"name": "Front right corner post",
+			"from": [
+				0,
+				1,
+				0
+			],
+			"to": [
+				1,
+				7,
+				1
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						15,
+						1,
+						16,
+						7
+					],
+					"texture": "#3"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						1,
+						6
+					],
+					"texture": "#5"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						1,
+						6
+					],
+					"texture": "#5"
+				},
+				"west": {
+					"uv": [
+						0,
+						1,
+						1,
+						7
+					],
+					"texture": "#1"
+				}
+			}
+		},
+		{
+			"name": "Front left corner post",
+			"from": [
+				15,
+				1,
+				0
+			],
+			"to": [
+				16,
+				7,
+				1
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						1,
+						1,
+						7
+					],
+					"texture": "#3"
+				},
+				"east": {
+					"uv": [
+						15,
+						1,
+						16,
+						7
+					],
+					"texture": "#1"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						1,
+						6
+					],
+					"texture": "#5"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						1,
+						6
+					],
+					"texture": "#5"
+				}
+			}
+		},
+		{
+			"name": "Rear right corner post",
+			"from": [
+				0,
+				1,
+				15
+			],
+			"to": [
+				1,
+				7,
+				16
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						1,
+						6
+					],
+					"texture": "#5"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						1,
+						6
+					],
+					"texture": "#5"
+				},
+				"south": {
+					"uv": [
+						0,
+						1,
+						1,
+						7
+					],
+					"texture": "#1"
+				},
+				"west": {
+					"uv": [
+						15,
+						1,
+						16,
+						7
+					],
+					"texture": "#1"
+				}
+			}
+		},
+		{
+			"name": "Rear left corner post",
+			"from": [
+				15,
+				1,
+				15
+			],
+			"to": [
+				16,
+				7,
+				16
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						1,
+						6
+					],
+					"texture": "#5"
+				},
+				"east": {
+					"uv": [
+						0,
+						1,
+						1,
+						7
+					],
+					"texture": "#1"
+				},
+				"south": {
+					"uv": [
+						15,
+						1,
+						16,
+						7
+					],
+					"texture": "#1"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						1,
+						6
+					],
+					"texture": "#5"
+				}
+			}
+		},
+		{
+			"name": "Grille right stile",
+			"from": [
+				1,
+				1,
+				0.5
+			],
+			"to": [
+				2,
+				7,
+				1
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						14,
+						1,
+						15,
+						7
+					],
+					"texture": "#3"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						0.5,
+						6
+					],
+					"texture": "#4"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						0.5,
+						6
+					],
+					"texture": "#4"
+				}
+			}
+		},
+		{
+			"name": "Grille left stile",
+			"from": [
+				11,
+				1,
+				0.5
+			],
+			"to": [
+				12,
+				7,
+				1
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4,
+						1,
+						5,
+						7
+					],
+					"texture": "#3"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						0.5,
+						6
+					],
+					"texture": "#4"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						0.5,
+						6
+					],
+					"texture": "#4"
+				}
+			}
+		},
+		{
+			"name": "Grille rib 2",
+			"from": [
+				2,
+				2,
+				0.5
+			],
+			"to": [
+				11,
+				3,
+				1
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						5,
+						5,
+						14,
+						6
+					],
+					"texture": "#3"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						9,
+						0.5
+					],
+					"texture": "#4"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						9,
+						0.5
+					],
+					"texture": "#4"
+				}
+			}
+		},
+		{
+			"name": "Grille rib 4",
+			"from": [
+				2,
+				4,
+				0.5
+			],
+			"to": [
+				11,
+				5,
+				1
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						5,
+						3,
+						14,
+						4
+					],
+					"texture": "#3"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						9,
+						0.5
+					],
+					"texture": "#4"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						9,
+						0.5
+					],
+					"texture": "#4"
+				}
+			}
+		},
+		{
+			"name": "Grille rib 6",
+			"from": [
+				2,
+				6,
+				0.5
+			],
+			"to": [
+				11,
+				7,
+				1
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						5,
+						1,
+						14,
+						2
+					],
+					"texture": "#3"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						9,
+						0.5
+					],
+					"texture": "#4"
+				}
+			}
+		},
+		{
+			"name": "Pilot lamp mount",
+			"from": [
+				12,
+				3,
+				0.5
+			],
+			"to": [
+				15,
+				6,
+				1
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						1,
+						2,
+						4,
+						5
+					],
+					"texture": "#3"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						0.5,
+						3
+					],
+					"texture": "#4"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						0.5,
+						3
+					],
+					"texture": "#4"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						3,
+						0.5
+					],
+					"texture": "#4"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						3,
+						0.5
+					],
+					"texture": "#4"
+				}
+			}
+		},
+		{
+			"name": "Pilot lamp lens",
+			"from": [
+				12,
+				4,
+				0.25
+			],
+			"to": [
+				14,
+				6,
+				0.5
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						2,
+						2,
+						4,
+						4
+					],
+					"texture": "#3"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						0.25,
+						2
+					],
+					"texture": "#4"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						0.25,
+						2
+					],
+					"texture": "#4"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						2,
+						0.25
+					],
+					"texture": "#4"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						2,
+						0.25
+					],
+					"texture": "#4"
+				}
+			}
+		},
+		{
+			"name": "Long mounting plate",
+			"from": [
+				10,
+				8,
+				11
+			],
+			"to": [
+				14,
+				9,
+				15
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						4,
+						1
+					],
+					"texture": "#4"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						4,
+						1
+					],
+					"texture": "#4"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						4,
+						1
+					],
+					"texture": "#4"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						4,
+						1
+					],
+					"texture": "#4"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						4,
+						4
+					],
+					"texture": "#4"
+				}
+			}
+		},
+		{
+			"name": "Long brass socket",
+			"from": [
+				10,
+				9,
+				12
+			],
+			"to": [
+				13,
+				10,
+				15
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						3,
+						1
+					],
+					"texture": "#5"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						3,
+						1
+					],
+					"texture": "#5"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						3,
+						1
+					],
+					"texture": "#5"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						3,
+						1
+					],
+					"texture": "#5"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						3,
+						3
+					],
+					"texture": "#5"
+				}
+			}
+		},
+		{
+			"name": "Long insulator",
+			"from": [
+				11,
+				10,
+				13
+			],
+			"to": [
+				12,
+				11,
+				14
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#6"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#6"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#6"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#6"
+				}
+			}
+		},
+		{
+			"name": "Long antenna rod",
+			"from": [
+				11,
+				11,
+				13
+			],
+			"to": [
+				12,
+				15,
+				14
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						1,
+						4
+					],
+					"texture": "#4"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						1,
+						4
+					],
+					"texture": "#4"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						1,
+						4
+					],
+					"texture": "#4"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						1,
+						4
+					],
+					"texture": "#4"
+				}
+			}
+		},
+		{
+			"name": "Long steel tip",
+			"from": [
+				11,
+				15,
+				13
+			],
+			"to": [
+				12,
+				16,
+				14
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#7"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#7"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#7"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#7"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#7"
+				}
+			}
+		},
+		{
+			"name": "Short mounting plate",
+			"from": [
+				2,
+				8,
+				11
+			],
+			"to": [
+				6,
+				9,
+				15
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						4,
+						1
+					],
+					"texture": "#4"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						4,
+						1
+					],
+					"texture": "#4"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						4,
+						1
+					],
+					"texture": "#4"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						4,
+						1
+					],
+					"texture": "#4"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						4,
+						4
+					],
+					"texture": "#4"
+				}
+			}
+		},
+		{
+			"name": "Short brass socket",
+			"from": [
+				2,
+				9,
+				12
+			],
+			"to": [
+				5,
+				10,
+				15
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						3,
+						1
+					],
+					"texture": "#5"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						3,
+						1
+					],
+					"texture": "#5"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						3,
+						1
+					],
+					"texture": "#5"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						3,
+						1
+					],
+					"texture": "#5"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						3,
+						3
+					],
+					"texture": "#5"
+				}
+			}
+		},
+		{
+			"name": "Short insulator",
+			"from": [
+				3,
+				10,
+				13
+			],
+			"to": [
+				4,
+				11,
+				14
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#6"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#6"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#6"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#6"
+				}
+			}
+		},
+		{
+			"name": "Short antenna rod",
+			"from": [
+				3,
+				11,
+				13
+			],
+			"to": [
+				4,
+				12,
+				14
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#4"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#4"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#4"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#4"
+				}
+			}
+		},
+		{
+			"name": "Short steel tip",
+			"from": [
+				3,
+				12,
+				13
+			],
+			"to": [
+				4,
+				13,
+				14
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#7"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#7"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#7"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#7"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#7"
+				}
+			}
+		},
+		{
+			"name": "Rear conduit",
+			"from": [
+				6,
+				8,
+				14
+			],
+			"to": [
+				10,
+				8.5,
+				15
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						4,
+						0.5
+					],
+					"texture": "#4"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						4,
+						0.5
+					],
+					"texture": "#4"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						4,
+						1
+					],
+					"texture": "#4"
+				}
+			}
+		},
+		{
+			"name": "Feed-through",
+			"from": [
+				7,
+				8,
+				12
+			],
+			"to": [
+				9,
+				9,
+				14
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						2,
+						1
+					],
+					"texture": "#5"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						2,
+						1
+					],
+					"texture": "#5"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						2,
+						1
+					],
+					"texture": "#5"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						2,
+						1
+					],
+					"texture": "#5"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						2,
+						2
+					],
+					"texture": "#5"
+				}
+			}
+		},
+		{
+			"name": "Cable rear run",
+			"from": [
+				8,
+				8,
+				10
+			],
+			"to": [
+				9,
+				8.5,
+				12
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						0,
+						0,
+						2,
+						0.5
+					],
+					"texture": "#4"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						2,
+						0.5
+					],
+					"texture": "#4"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						1,
+						2
+					],
+					"texture": "#4"
+				}
+			}
+		},
+		{
+			"name": "Cable across deck",
+			"from": [
+				4,
+				8,
+				9
+			],
+			"to": [
+				9,
+				8.5,
+				10
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						5,
+						0.5
+					],
+					"texture": "#4"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						1,
+						0.5
+					],
+					"texture": "#4"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						5,
+						0.5
+					],
+					"texture": "#4"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						1,
+						0.5
+					],
+					"texture": "#4"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						5,
+						1
+					],
+					"texture": "#4"
+				}
+			}
+		},
+		{
+			"name": "Cable to handset",
+			"from": [
+				4,
+				8,
+				7
+			],
+			"to": [
+				5,
+				8.5,
+				9
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						0,
+						0,
+						2,
+						0.5
+					],
+					"texture": "#4"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						2,
+						0.5
+					],
+					"texture": "#4"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						1,
+						2
+					],
+					"texture": "#4"
+				}
+			}
+		},
+		{
+			"name": "Handset cradle",
+			"from": [
+				2,
+				8,
+				2
+			],
+			"to": [
+				7,
+				9,
+				7
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						5,
+						1
+					],
+					"texture": "#5"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						5,
+						1
+					],
+					"texture": "#5"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						5,
+						1
+					],
+					"texture": "#5"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						5,
+						1
+					],
+					"texture": "#5"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						5,
+						5
+					],
+					"texture": "#5"
+				}
+			}
+		},
+		{
+			"name": "Handset body",
+			"from": [
+				3,
+				9,
+				2
+			],
+			"to": [
+				6,
+				11,
+				7
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						3,
+						2
+					],
+					"texture": "#4"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						5,
+						2
+					],
+					"texture": "#4"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						3,
+						2
+					],
+					"texture": "#4"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						5,
+						2
+					],
+					"texture": "#4"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						3,
+						5
+					],
+					"texture": "#8"
+				}
+			}
+		},
+		{
+			"name": "Cradle left clip",
+			"from": [
+				6,
+				9,
+				2
+			],
+			"to": [
+				7,
+				10,
+				4
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#5"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						2,
+						1
+					],
+					"texture": "#5"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#5"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						2,
+						1
+					],
+					"texture": "#5"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						1,
+						2
+					],
+					"texture": "#5"
+				}
+			}
+		},
+		{
+			"name": "Cradle right clip",
+			"from": [
+				2,
+				9,
+				2
+			],
+			"to": [
+				3,
+				10,
+				4
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#5"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						2,
+						1
+					],
+					"texture": "#5"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#5"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						2,
+						1
+					],
+					"texture": "#5"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						1,
+						2
+					],
+					"texture": "#5"
+				}
+			}
+		},
+		{
+			"name": "Push-to-talk button",
+			"from": [
+				2,
+				9,
+				5
+			],
+			"to": [
+				3,
+				10,
+				7
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#5"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": "#5"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						2,
+						1
+					],
+					"texture": "#5"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						1,
+						2
+					],
+					"texture": "#5"
+				}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [
+				75,
+				45,
+				0
+			],
+			"translation": [
+				0,
+				2.5,
+				0
+			],
+			"scale": [
+				0.375,
+				0.375,
+				0.375
+			]
+		},
+		"firstperson_righthand": {
+			"rotation": [
+				0,
+				45,
+				0
+			],
+			"scale": [
+				0.4,
+				0.4,
+				0.4
+			]
+		},
+		"firstperson_lefthand": {
+			"rotation": [
+				0,
+				-135,
+				0
+			],
+			"scale": [
+				0.4,
+				0.4,
+				0.4
+			]
+		},
+		"ground": {
+			"translation": [
+				0,
+				3,
+				0
+			],
+			"scale": [
+				0.25,
+				0.25,
+				0.25
+			]
+		},
+		"gui": {
+			"rotation": [
+				30,
+				-135,
+				0
+			],
+			"scale": [
+				0.625,
+				0.625,
+				0.625
+			]
+		},
+		"fixed": {
+			"scale": [
+				0.5,
+				0.5,
+				0.5
+			]
+		}
+	}
+}

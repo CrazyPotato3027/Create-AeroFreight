@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "create_aerofreight:freight_station_network",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 193847261,
+    "spacing": 36,
+    "separation": 32,
+    "spread_type": "triangular"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "create_aerofreight:freight/family_owned",
+  "display": {
+    "icon": {
+      "id": "create_aerofreight:freight_platform"
+    },
+    "title": {
+      "translate": "advancements.create_aerofreight.berth_reserved.title"
+    },
+    "description": {
+      "translate": "advancements.create_aerofreight.berth_reserved.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "claim_platform": {
+      "trigger": "create_aerofreight:freight_action",
+      "conditions": {
+        "action": "claim_platform"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "claim_platform"
+    ]
+  ]
+}

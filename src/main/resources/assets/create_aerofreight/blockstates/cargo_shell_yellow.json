@@ -1,0 +1,117 @@
+{
+ "multipart": [
+  {
+   "apply": {
+    "model": "create_aerofreight:block/cargo_shell_yellow_panel"
+   }
+  },
+  {
+   "when": {
+    "frame_up": "true",
+    "frame_north": "true"
+   },
+   "apply": {
+    "model": "create_aerofreight:block/cargo_rim_outer/up_north"
+   }
+  },
+  {
+   "when": {
+    "frame_up": "true",
+    "frame_south": "true"
+   },
+   "apply": {
+    "model": "create_aerofreight:block/cargo_rim_outer/up_south"
+   }
+  },
+  {
+   "when": {
+    "frame_up": "true",
+    "frame_west": "true"
+   },
+   "apply": {
+    "model": "create_aerofreight:block/cargo_rim_outer/up_west"
+   }
+  },
+  {
+   "when": {
+    "frame_up": "true",
+    "frame_east": "true"
+   },
+   "apply": {
+    "model": "create_aerofreight:block/cargo_rim_outer/up_east"
+   }
+  },
+  {
+   "when": {
+    "frame_down": "true",
+    "frame_north": "true"
+   },
+   "apply": {
+    "model": "create_aerofreight:block/cargo_rim_outer/down_north"
+   }
+  },
+  {
+   "when": {
+    "frame_down": "true",
+    "frame_south": "true"
+   },
+   "apply": {
+    "model": "create_aerofreight:block/cargo_rim_outer/down_south"
+   }
+  },
+  {
+   "when": {
+    "frame_down": "true",
+    "frame_west": "true"
+   },
+   "apply": {
+    "model": "create_aerofreight:block/cargo_rim_outer/down_west"
+   }
+  },
+  {
+   "when": {
+    "frame_down": "true",
+    "frame_east": "true"
+   },
+   "apply": {
+    "model": "create_aerofreight:block/cargo_rim_outer/down_east"
+   }
+  },
+  {
+   "when": {
+    "frame_north": "true",
+    "frame_west": "true"
+   },
+   "apply": {
+    "model": "create_aerofreight:block/cargo_rim_outer/north_west"
+   }
+  },
+  {
+   "when": {
+    "frame_north": "true",
+    "frame_east": "true"
+   },
+   "apply": {
+    "model": "create_aerofreight:block/cargo_rim_outer/north_east"
+   }
+  },
+  {
+   "when": {
+    "frame_south": "true",
+    "frame_west": "true"
+   },
+   "apply": {
+    "model": "create_aerofreight:block/cargo_rim_outer/south_west"
+   }
+  },
+  {
+   "when": {
+    "frame_south": "true",
+    "frame_east": "true"
+   },
+   "apply": {
+    "model": "create_aerofreight:block/cargo_rim_outer/south_east"
+   }
+  }
+ ]
+}

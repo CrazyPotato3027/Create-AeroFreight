@@ -1,0 +1,32 @@
+{
+  "parent": "create_aerofreight:freight/not_the_force",
+  "display": {
+    "icon": {
+      "id": "create_aerofreight:traction_anchor"
+    },
+    "title": {
+      "translate": "advancements.create_aerofreight.rejection.title"
+    },
+    "description": {
+      "translate": "advancements.create_aerofreight.rejection.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "get_traction_anchor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_aerofreight:traction_anchor"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "get_traction_anchor"
+    ]
+  ]
+}

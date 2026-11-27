@@ -1,0 +1,320 @@
+// SPDX-License-Identifier: MPL-2.0
+
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.143'
+}
+version = mod_version
+group = mod_group_id
+base { archivesName = mod_id }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// Runtime-backed compatibility tests live outside main so they are never packaged in the release JAR.
+sourceSets {
+    gameTest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += output + compileClasspath + sourceSets.main.runtimeClasspath
+    }
+}
+configurations {
+    gameTestImplementation.extendsFrom implementation
+    gameTestCompileOnly.extendsFrom compileOnly
+    gameTestRuntimeOnly.extendsFrom runtimeOnly
+}
+
+neoForge {
+    version = project.neo_version
+    mods {
+        "${mod_id}" { sourceSet(sourceSets.main) }
+        "${mod_id}_gametest" { sourceSet(sourceSets.gameTest) }
+    }
+    runs {
+        client {
+            client()
+            loadedMods = [mods."${mod_id}"]
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            loadedMods = [mods."${mod_id}"]
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gameTest
+            loadedMods = [mods."${mod_id}", mods."${mod_id}_gametest"]
+            systemProperty 'neoforge.enabledGameTestNamespaces', "${project.mod_id},create_aerofreight_radio,create_aerofreight_cage,create_aerofreight_navigation"
+        }
+    }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+def referenceLock = new groovy.json.JsonSlurper().parse(file('gradle/reference-libs.json'))
+def referenceLibraries = referenceLock.findAll { it.classpath }.collect { file("libs/reference/${it.file}") }
+
+dependencies {
+    compileOnly files(referenceLibraries)
+}
+
+def verifyReferenceLibraries = tasks.register('verifyReferenceLibraries') {
+    inputs.file('gradle/reference-libs.json')
+    dependsOn tasks.named('createMinecraftArtifacts')
+    doLast {
+        def missing = referenceLibraries.findAll { !it.isFile() }
+        if (missing) {
+            throw new GradleException("Run python scripts/setup-reference.py before building. Missing: ${missing*.name.join(', ')}")
+        }
+    }
+}
+
+tasks.named('compileJava') {
+    dependsOn verifyReferenceLibraries
+}
+
+// These inputs stay in upstream archives. Copy them into this mod's namespace at build time.
+def vanillaArchive = layout.buildDirectory.file("moddev/artifacts/neoforge-${neo_version}-client-extra-aka-minecraft-resources.jar")
+def createArchive = file('libs/reference/create-neoforge-1.21.1-6.0.10.jar')
+def ponderArchive = file('libs/reference/ponder-neoforge-1.0.82+mc1.21.1.jar')
+def simulatedArchive = file('libs/reference/dev.simulated_team.simulated.simulated-neoforge-1.21.1-1.3.0.jar')
+
+def referenceAssets = [
+        [vanillaArchive, 'assets/minecraft/textures/block/hay_block_top.png', 'create_aerofreight/textures/block/freight_cage_catcher/cover_hay.png'],
+        [vanillaArchive, 'assets/minecraft/textures/block/moss_block.png', 'create_aerofreight/textures/block/freight_cage_catcher/cover_moss.png'],
+        [vanillaArchive, 'assets/minecraft/textures/block/sand.png', 'create_aerofreight/textures/block/freight_cage_catcher/cover_sand.png'],
+        [vanillaArchive, 'assets/minecraft/textures/block/snow.png', 'create_aerofreight/textures/block/freight_cage_catcher/cover_snow.png'],
+        [createArchive, 'assets/create/textures/block/gearbox.png', 'create_aerofreight/textures/block/physics_tractor/collar.png'],
+        [createArchive, 'assets/create/textures/block/axis_top.png', 'create_aerofreight/textures/block/physics_tractor/end.png'],
+        [createArchive, 'assets/create/textures/block/axis.png', 'create_aerofreight/textures/block/physics_tractor/shaft.png'],
+        [ponderArchive, 'assets/ponder/textures/special/blank.png', 'create_aerofreight/textures/misc/freight_white.png'],
+        [ponderArchive, 'assets/ponder/textures/special/blank.png', 'create_areofreight/textures/misc/freight_white.png'],
+        [simulatedArchive, 'assets/simulated/textures/gui/modulating_linked_receiver.png', 'create_aerofreight/textures/gui/private_modulating_receiver.png']
+]
+
+def publicApiDocumentation = file('docs/public-api-and-kubejs.md')
+def stationGuiDocumentation = file('docs/station-gui-art.md')
+def blockTextureDocumentation = file('docs/block-textures.md')
+def modDocumentation = [publicApiDocumentation, stationGuiDocumentation, blockTextureDocumentation]
+def playerReadme = file('README.md')
+def bundledDocumentationDirectory = 'META-INF/create_aerofreight'
+
+def referenceAssetsDirectory = layout.buildDirectory.dir('generated/reference-assets')
+def extractReferenceAssets = tasks.register('extractReferenceAssets') {
+    dependsOn verifyReferenceLibraries
+    inputs.files(vanillaArchive, createArchive, ponderArchive, simulatedArchive)
+    outputs.dir(referenceAssetsDirectory)
+    doLast {
+        referenceAssets.each { archive, name, target ->
+            File input = project.file(archive)
+            File output = referenceAssetsDirectory.get().file("assets/${target}").asFile
+            output.parentFile.mkdirs()
+            new java.util.zip.ZipFile(input).withCloseable { zip ->
+                def entry = zip.getEntry(name)
+                if (entry == null) throw new GradleException("Missing ${name} in ${input.name}")
+                zip.getInputStream(entry).withCloseable { stream ->
+                    output.withOutputStream { it << stream }
+                }
+            }
+        }
+    }
+}
+
+processResources {
+    dependsOn extractReferenceAssets
+    from(referenceAssetsDirectory)
+    from(files('LICENSE', 'ASSET-LICENSE.md', 'THIRD-PARTY-NOTICES.md')) {
+        into 'META-INF/create_aerofreight'
+    }
+    def props = [minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
+                 neo_version: neo_version, loader_version_range: loader_version_range,
+                 mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version]
+    inputs.properties props
+    inputs.files modDocumentation
+    inputs.file playerReadme
+    filteringCharset = 'UTF-8'
+    filesMatching('META-INF/neoforge.mods.toml') { expand props }
+    from(modDocumentation) {
+        into bundledDocumentationDirectory
+    }
+    from(playerReadme)
+    from(file("NAMESPACE-MIGRATION.md"))
+    outputs.upToDateWhen { false }
+}
+
+tasks.register('validateBundledApiDocumentation') {
+    group = 'verification'
+    description = '验证双语 API 与材质说明已打包进模组 JAR'
+    dependsOn tasks.named('jar')
+    inputs.files modDocumentation
+    doLast {
+        def archive = tasks.named('jar').get().archiveFile.get().asFile
+        def bundled = zipTree(archive)
+        def expectedHeadings = [
+            (publicApiDocumentation.name): ['Create AeroFreight Public API and KubeJS Integration', 'Create AeroFreight 公共 API 与 KubeJS 桥接说明'],
+            (stationGuiDocumentation.name): ['Dispatch Station GUI Artwork Guide', '配送站订单 GUI 美术扩展'],
+            (blockTextureDocumentation.name): ['Block Texture Paths and Resource Pack Overrides', '方块材质目录']
+        ]
+        def textByName = expectedHeadings.collectEntries { name, headings ->
+            def text = bundled.matching { include "${bundledDocumentationDirectory}/${name}" }.singleFile.getText('UTF-8')
+            def titleLines = text.readLines().findAll { it.startsWith('# ') }
+            if (text.readLines().first() != 'English comes first, followed by Chinese. / 英文在前，中文在后。'
+                    || titleLines != headings.collect { "# ${it}".toString() }) {
+                throw new GradleException("JAR 内文档 ${name} 缺少双语内容或语言顺序有误")
+            }
+            [(name): text]
+        }
+        def text = textByName[publicApiDocumentation.name]
+        if (!text.contains('public API **version 14**')
+                || !text.contains('公共 API **版本 14**')
+                || !text.contains('AeroFreightEvents.registerOrderEconomies')
+                || !text.contains('AeroFreightEvents.registerOrderPricing')
+                || !text.contains('AeroFreightEvents.registerOrderIntroductionVariables')
+                || !text.contains('AeroFreightEvents.registerRewardPresets')
+                || !text.contains('AeroFreightEvents.orderCompleted')) {
+            throw new GradleException('JAR 内统一 API 说明缺少版本或关键事件内容')
+        }
+    }
+}
+
+tasks.register('validateBundledReadme') {
+    group = 'verification'
+    description = '验证双语玩家指南已完整打包到模组 JAR 根目录'
+    dependsOn tasks.named('jar')
+    inputs.file playerReadme
+    doLast {
+        def archive = tasks.named('jar').get().archiveFile.get().asFile
+        def bundled = zipTree(archive).matching { include 'README.md' }.singleFile
+        if (!java.util.Arrays.equals(bundled.bytes, playerReadme.bytes)) {
+            throw new GradleException('JAR 内 README.md 与项目中的玩家指南不一致')
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('validateBundledApiDocumentation')
+    dependsOn tasks.named('validateBundledReadme')
+}
+
+tasks.named('jar') {
+    archiveFileName = "CreateAeroFreight-${mod_version}.jar"
+    outputs.upToDateWhen { false }
+}
+
+// 无额外测试框架依赖的快速回归套件。测试直接使用 JDK 21 源文件模式，
+// 可以抽取纯算法或检查源码契约，并随每次 build 自动执行。
+def regressionScripts = [
+        'tests/TractorMechanicsRegression.java',
+        'tests/BlazeBurnerFreightStateRegression.java',
+        'tests/ExtensionApiRegression.java',
+        'tests/LifecycleEventApiRegression.java',
+        'tests/StationGuiArtApiRegression.java',
+        'tests/CargoShellResourceRegression.java',
+        'tests/CargoPoseRegression.java',
+        'tests/StaticCargoCompatibilityRegression.java',
+        'tests/CargoGenerationSpaceRegression.java',
+        'tests/CargoIndexBoundaryRegression.java',
+        'tests/ConfigCommentTeachingRegression.java',
+        'tests/FreightManifestUiRegression.java',
+        'tests/ScrollInteractionRegression.java',
+        'tests/AdminOrderEditorRegression.java',
+        'tests/AdminEditorReferenceRegression.java',
+        'tests/OrderIntroductionRegression.java',
+        'tests/TomlStringArrayFormatterRegression.java',
+        'tests/CustomOrderTicketRegression.java',
+        'tests/FreightCompassRegression.java',
+        'tests/PlayerStationVisitorRegression.java',
+        'tests/PlayerDeathOrderRegression.java',
+        'tests/CargoSpecificationBoundaryRegression.java',
+        'tests/CargoRewardScalingRegression.java',
+        'tests/ModBootstrapRegression.java',
+        'tests/ModifierOrderRegression.java',
+        'tests/ServerDisplayModifierRegression.java',
+        'tests/FreightDockingAlignmentRegression.java',
+        'tests/OrderDestinationPolicyRegression.java',
+        'tests/OrderDestinationDistanceRegression.java',
+        'tests/ReceivingPlatformRegression.java',
+        'tests/RewardDetailsRegression.java',
+        'tests/OrderDestinationColorsRegression.java',
+        'tests/OrderRefreshLagRegression.java',
+        'tests/PlayerStationLimitRegression.java',
+        'tests/RewardBaselineRegression.java',
+        'tests/RewardPoolWeightsRegression.java',
+        'tests/NamespaceMigrationRegression.java',
+        'tests/RewardSourceBoundaryRegression.java',
+        'tests/RewardStackBoundaryRegression.java',
+        'tests/StationDataBoundaryRegression.java',
+        'tests/StationGenerationWorkRegression.java',
+        'tests/WildStationLazyOrdersRegression.java',
+        'tests/StationDiscoveryRegression.java',
+        'tests/StationMaintenanceLifecycleRegression.java',
+        'tests/AnnularRegionTraversalRegression.java',
+        'tests/StationSpatialIndexRegression.java',
+        'tests/StationStructureBoundaryRegression.java',
+        'tests/StationStructureResourceRegression.java',
+        'tests/StationPlacementRegression.java',
+        'tests/RuntimeOptimizationRegression.java',
+        'tests/OrderArchitectureRegression.java',
+        'tests/AdminEditorComponentBehaviorRegression.java',
+        'tests/ScaledMultiLineEditBoxRegression.java',
+        'tests/UiLocalizationRegression.java',
+        'tests/BuiltinLocalizationRegression.java',
+        'tests/ReturnOrderRegression.java',
+        'tests/ImportedRewardPresetRegression.java',
+        'tests/OrderPersistenceCompatibilityRegression.java',
+        'tests/KubeJSBridgeRegression.java',
+        'tests/RewardPresetRegression.java',
+        'tests/AuditSafetyRegression.java',
+        'tests/PersistenceDeletionSafetyRegression.java',
+        'tests/SystemMessageLocalizationRegression.java',
+        'tests/StationReputationRegression.java'
+]
+def java21Launcher = javaToolchains.launcherFor {
+    languageVersion = JavaLanguageVersion.of(21)
+}
+def regressionTasks = regressionScripts.collect { scriptPath ->
+    def scriptFile = file(scriptPath)
+    def taskSuffix = scriptFile.name.substring(0, scriptFile.name.length() - '.java'.length())
+    tasks.register("run${taskSuffix}", Exec) {
+        group = 'verification'
+        description = "运行 ${scriptFile.name}"
+        dependsOn classes
+        inputs.file(scriptFile)
+        inputs.files(fileTree('src/main/java'), fileTree('src/main/resources'))
+        doFirst {
+            executable = java21Launcher.get().executablePath.asFile.absolutePath
+            args = ['--class-path', sourceSets.main.output.classesDirs.asPath,
+                    scriptFile.absolutePath, projectDir.absolutePath]
+            if (taskSuffix in ['WildStationLazyOrdersRegression', 'StationGenerationWorkRegression', 'NamespaceMigrationRegression', 'RewardPoolWeightsRegression', 'ServerDisplayModifierRegression', 'ScaledMultiLineEditBoxRegression', 'UiLocalizationRegression', 'BuiltinLocalizationRegression', 'ReturnOrderRegression', 'ImportedRewardPresetRegression', 'ReceivingPlatformRegression', 'RewardDetailsRegression', 'AuditSafetyRegression', 'PersistenceDeletionSafetyRegression', 'SystemMessageLocalizationRegression', 'StationReputationRegression']) {
+                args = ['--class-path', sourceSets.main.output.classesDirs.asPath + File.pathSeparator
+                        + sourceSets.main.compileClasspath.asPath
+                        + (taskSuffix == 'BuiltinLocalizationRegression' ? File.pathSeparator + sourceSets.main.output.resourcesDir.absolutePath : '')
+                        + (taskSuffix in ['WildStationLazyOrdersRegression', 'StationGenerationWorkRegression', 'NamespaceMigrationRegression', 'RewardPoolWeightsRegression', 'ImportedRewardPresetRegression', 'RewardDetailsRegression', 'UiLocalizationRegression', 'BuiltinLocalizationRegression', 'AuditSafetyRegression', 'PersistenceDeletionSafetyRegression', 'SystemMessageLocalizationRegression', 'StationReputationRegression'] ? File.pathSeparator + file('tests/fixtures/bootstrap').absolutePath : ''),
+                        scriptFile.absolutePath, projectDir.absolutePath]
+            }
+        }
+    }
+}
+
+tasks.register('baselineRegression') {
+    group = 'verification'
+    description = '运行不需要启动 Minecraft 的快速基线回归'
+    dependsOn regressionTasks
+}
+
+def jsonResources = fileTree('src/main/resources') { include '**/*.json' }
+tasks.register('validateJsonResources') {
+    group = 'verification'
+    description = '验证模组内所有 JSON 资源都能被解析'
+    inputs.files(jsonResources)
+    doLast {
+        jsonResources.each { resource ->
+            try {
+                new groovy.json.JsonSlurper().parse(resource, 'UTF-8')
+            } catch (Exception exception) {
+                throw new GradleException("JSON 资源无效：${project.relativePath(resource)}", exception)
+            }
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('baselineRegression'), tasks.named('validateJsonResources')
+}

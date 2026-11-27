@@ -1,0 +1,307 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create_aerofreight:block/freight_cage_catcher/rim",
+    "bottom": "create_aerofreight:block/freight_cage_catcher/bottom",
+    "cover": "create_aerofreight:block/freight_cage_catcher/cover_hay",
+    "rim": "create_aerofreight:block/freight_cage_catcher/rim",
+    "rim_top": "create_aerofreight:block/freight_cage_catcher/rim_top",
+    "shell_00": "create_aerofreight:block/freight_cage_catcher/shell_00",
+    "teeth": "create_aerofreight:block/freight_cage_catcher/teeth",
+    "well_01": "create_aerofreight:block/freight_cage_catcher/well_01",
+    "work_00": "create_aerofreight:block/freight_cage_catcher/work_00_on"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#shell_00",
+          "uv": [
+            0,
+            8,
+            16,
+            16
+          ],
+          "cullface": "east"
+        },
+        "down": {
+          "texture": "#bottom",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        8,
+        0
+      ],
+      "to": [
+        16,
+        12,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#well_01",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        12,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#work_00",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#rim",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#rim_top",
+          "uv": [
+            15,
+            0,
+            16,
+            16
+          ],
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        12,
+        0
+      ],
+      "to": [
+        15,
+        14,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#rim",
+          "uv": [
+            0,
+            2,
+            16,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#rim",
+          "uv": [
+            0,
+            2,
+            16,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#cover",
+          "uv": [
+            12,
+            0,
+            15,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        12,
+        3
+      ],
+      "to": [
+        12,
+        14,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#teeth",
+          "uv": [
+            4,
+            2,
+            5,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#teeth",
+          "uv": [
+            11,
+            2,
+            12,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#teeth",
+          "uv": [
+            3,
+            2,
+            5,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#teeth",
+          "uv": [
+            11,
+            3,
+            12,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        12,
+        7
+      ],
+      "to": [
+        12,
+        14,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#teeth",
+          "uv": [
+            4,
+            2,
+            5,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#teeth",
+          "uv": [
+            11,
+            2,
+            12,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#teeth",
+          "uv": [
+            7,
+            2,
+            9,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#teeth",
+          "uv": [
+            11,
+            7,
+            12,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        12,
+        11
+      ],
+      "to": [
+        12,
+        14,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#teeth",
+          "uv": [
+            4,
+            2,
+            5,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#teeth",
+          "uv": [
+            11,
+            2,
+            12,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#teeth",
+          "uv": [
+            11,
+            2,
+            13,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#teeth",
+          "uv": [
+            11,
+            11,
+            12,
+            13
+          ]
+        }
+      }
+    }
+  ]
+}

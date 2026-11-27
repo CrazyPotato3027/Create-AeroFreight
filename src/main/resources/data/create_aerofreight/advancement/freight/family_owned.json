@@ -1,0 +1,28 @@
+{
+  "parent": "create_aerofreight:freight/maiden_voyage",
+  "display": {
+    "icon": {
+      "id": "create_aerofreight:player_dispatch_station"
+    },
+    "title": {
+      "translate": "advancements.create_aerofreight.family_owned.title"
+    },
+    "description": {
+      "translate": "advancements.create_aerofreight.family_owned.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "register_station": {
+      "trigger": "create_aerofreight:freight_action",
+      "conditions": {
+        "action": "register_station"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "register_station"
+    ]
+  ]
+}

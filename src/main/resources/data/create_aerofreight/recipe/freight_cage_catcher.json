@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["IHI", "ARA"],
+  "key": {
+    "I": {"item": "minecraft:iron_bars"},
+    "H": {"item": "minecraft:hay_block"},
+    "A": {"item": "create:andesite_casing"},
+    "R": {"item": "minecraft:redstone"}
+  },
+  "result": {"id": "create_aerofreight:freight_cage_catcher", "count": 2}
+}

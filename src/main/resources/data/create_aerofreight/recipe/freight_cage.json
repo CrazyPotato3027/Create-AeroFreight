@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["BPB", "I I", "BPB"],
+  "key": {
+    "B": {"item": "create:brass_sheet"},
+    "P": {"tag": "minecraft:planks"},
+    "I": {"item": "minecraft:iron_bars"}
+  },
+  "result": {"id": "create_aerofreight:freight_cage", "count": 4}
+}

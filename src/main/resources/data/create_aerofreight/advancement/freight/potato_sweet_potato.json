@@ -1,0 +1,33 @@
+{
+  "parent": "create_aerofreight:freight/root",
+  "display": {
+    "icon": {
+      "id": "create_aerofreight:private_redstone_link"
+    },
+    "title": {
+      "translate": "advancements.create_aerofreight.potato_sweet_potato.title"
+    },
+    "description": {
+      "translate": "advancements.create_aerofreight.potato_sweet_potato.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "obtain_private_redstone_device": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "create_aerofreight:private_redstone_link",
+              "create_aerofreight:private_redstone_controller",
+              "create_aerofreight:private_redstone_typewriter",
+              "create_aerofreight:private_directional_redstone_receiver",
+              "create_aerofreight:private_modulating_redstone_receiver"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

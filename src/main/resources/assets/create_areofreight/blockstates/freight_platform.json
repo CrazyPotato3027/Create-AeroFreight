@@ -1,0 +1,13 @@
+{
+  "multipart": [
+    { "apply": { "model": "create_aerofreight:block/freight_platform_base" } },
+    { "when": { "north": "true" }, "apply": { "model": "create_aerofreight:block/freight_platform_rim_north" } },
+    { "when": { "south": "true" }, "apply": { "model": "create_aerofreight:block/freight_platform_rim_north", "y": 180 } },
+    { "when": { "west": "true" }, "apply": { "model": "create_aerofreight:block/freight_platform_rim_north", "y": 270 } },
+    { "when": { "east": "true" }, "apply": { "model": "create_aerofreight:block/freight_platform_rim_north", "y": 90 } },
+    { "when": { "north": "true", "west": "true" }, "apply": { "model": "create_aerofreight:block/freight_platform_rim_corner_north_west" } },
+    { "when": { "north": "true", "east": "true" }, "apply": { "model": "create_aerofreight:block/freight_platform_rim_corner_north_west", "y": 90 } },
+    { "when": { "south": "true", "east": "true" }, "apply": { "model": "create_aerofreight:block/freight_platform_rim_corner_north_west", "y": 180 } },
+    { "when": { "south": "true", "west": "true" }, "apply": { "model": "create_aerofreight:block/freight_platform_rim_corner_north_west", "y": 270 } }
+  ]
+}

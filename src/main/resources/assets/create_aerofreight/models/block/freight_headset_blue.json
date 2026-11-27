@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create_aerofreight:block/freight_headset/blue",
+    "blue": "create_aerofreight:block/freight_headset/blue"
+  },
+  "elements": [
+    {"from": [2.56, 9.92, 6.08], "to": [4.32, 13.44, 9.92], "faces": {"down": {"texture": "#blue"}, "up": {"texture": "#blue"}, "north": {"texture": "#blue"}, "south": {"texture": "#blue"}, "west": {"texture": "#blue"}, "east": {"texture": "#blue"}}},
+    {"from": [11.52, 9.92, 6.08], "to": [13.44, 13.44, 9.92], "faces": {"down": {"texture": "#blue"}, "up": {"texture": "#blue"}, "north": {"texture": "#blue"}, "south": {"texture": "#blue"}, "west": {"texture": "#blue"}, "east": {"texture": "#blue"}}},
+    {"from": [4.00, 13.76, 6.40], "to": [12.00, 14.88, 7.68], "faces": {"down": {"texture": "#blue"}, "up": {"texture": "#blue"}, "north": {"texture": "#blue"}, "south": {"texture": "#blue"}, "west": {"texture": "#blue"}, "east": {"texture": "#blue"}}}
+  ]
+}

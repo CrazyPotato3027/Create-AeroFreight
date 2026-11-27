@@ -1,0 +1,28 @@
+{
+  "parent": "create_aerofreight:freight/seek_you",
+  "display": {
+    "icon": {
+      "id": "create_aerofreight:freight_receiver"
+    },
+    "title": {
+      "translate": "advancements.create_aerofreight.copy_that.title"
+    },
+    "description": {
+      "translate": "advancements.create_aerofreight.copy_that.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "receive_broadcast": {
+      "trigger": "create_aerofreight:freight_action",
+      "conditions": {
+        "action": "receive_broadcast"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "receive_broadcast"
+    ]
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_aerofreight:freight_manifest"
+    },
+    "title": {
+      "translate": "advancements.create_aerofreight.root.title"
+    },
+    "description": {
+      "translate": "advancements.create_aerofreight.root.description"
+    },
+    "background": "create:textures/gui/advancements.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "browse_station": {
+      "trigger": "create_aerofreight:freight_action",
+      "conditions": {
+        "action": "browse_station"
+      }
+    },
+    "freight_manifest": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_aerofreight:freight_manifest"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "browse_station",
+      "freight_manifest"
+    ]
+  ]
+}

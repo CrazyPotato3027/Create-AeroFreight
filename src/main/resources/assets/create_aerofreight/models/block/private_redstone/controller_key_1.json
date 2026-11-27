@@ -1,0 +1,68 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "key": "create_aerofreight:block/private_redstone/controller/key",
+    "particle": "create_aerofreight:block/private_redstone/controller/key"
+  },
+  "elements": [
+    {
+      "from": [
+        9.4,
+        2.25,
+        8.5
+      ],
+      "to": [
+        11.200000000000001,
+        3.65,
+        10.3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            11,
+            2,
+            12.4
+          ],
+          "texture": "#key"
+        },
+        "east": {
+          "uv": [
+            0,
+            11,
+            2,
+            12.4
+          ],
+          "texture": "#key"
+        },
+        "south": {
+          "uv": [
+            0,
+            11,
+            2,
+            12.4
+          ],
+          "texture": "#key"
+        },
+        "west": {
+          "uv": [
+            0,
+            11,
+            2,
+            12.4
+          ],
+          "texture": "#key"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            2,
+            10
+          ],
+          "texture": "#key"
+        }
+      }
+    }
+  ]
+}

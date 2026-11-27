@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "rim": "create_aerofreight:block/freight_platform/rim",
+    "particle": "create_aerofreight:block/freight_platform/base"
+  },
+  "elements": [{
+    "from": [0, 0, 0], "to": [1, 16, 16],
+    "faces": {
+      "north": { "texture": "#rim" }, "south": { "texture": "#rim" },
+      "east": { "texture": "#rim" }, "west": { "texture": "#rim" },
+      "up": { "texture": "#rim" }, "down": { "texture": "#rim" }
+    }
+  }]
+}

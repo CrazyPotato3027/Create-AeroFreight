@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["ICI", "RPR", "III"],
+  "key": {
+    "I": {"item": "minecraft:iron_ingot"},
+    "C": {"item": "minecraft:clock"},
+    "R": {"item": "minecraft:redstone"},
+    "P": {"item": "minecraft:paper"}
+  },
+  "result": {"id": "create_aerofreight:player_dispatch_station", "count": 1}
+}

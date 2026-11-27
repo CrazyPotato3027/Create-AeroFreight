@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "create_aerofreight:block/navigation_chamber/body"
+    }
+  }
+}

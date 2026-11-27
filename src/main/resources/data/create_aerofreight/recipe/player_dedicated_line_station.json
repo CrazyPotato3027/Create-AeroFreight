@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BMB",
+    "PCP",
+    "BWB"
+  ],
+  "key": {
+    "B": { "item": "create:brass_casing" },
+    "M": { "item": "minecraft:map" },
+    "P": { "item": "create:precision_mechanism" },
+    "C": { "item": "create_aerofreight:player_dispatch_station" },
+    "W": { "item": "minecraft:writable_book" }
+  },
+  "result": {
+    "id": "create_aerofreight:player_dedicated_line_station",
+    "count": 1
+  }
+}

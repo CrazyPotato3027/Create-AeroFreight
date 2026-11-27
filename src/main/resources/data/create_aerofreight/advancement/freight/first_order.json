@@ -1,0 +1,28 @@
+{
+  "parent": "create_aerofreight:freight/root",
+  "display": {
+    "icon": {
+      "id": "create_aerofreight:normal_order_ticket"
+    },
+    "title": {
+      "translate": "advancements.create_aerofreight.first_order.title"
+    },
+    "description": {
+      "translate": "advancements.create_aerofreight.first_order.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "accept_order": {
+      "trigger": "create_aerofreight:freight_action",
+      "conditions": {
+        "action": "accept_order"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "accept_order"
+    ]
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "create_aerofreight:private_redstone_link",
+    "create_aerofreight:private_directional_redstone_receiver",
+    "create_aerofreight:private_modulating_redstone_receiver"
+  ]
+}

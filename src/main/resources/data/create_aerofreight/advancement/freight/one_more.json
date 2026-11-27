@@ -1,0 +1,28 @@
+{
+  "parent": "create_aerofreight:freight/be_in_control",
+  "display": {
+    "icon": {
+      "id": "create_aerofreight:normal_order_ticket"
+    },
+    "title": {
+      "translate": "advancements.create_aerofreight.one_more.title"
+    },
+    "description": {
+      "translate": "advancements.create_aerofreight.one_more.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "refresh_normal_order": {
+      "trigger": "create_aerofreight:freight_action",
+      "conditions": {
+        "action": "refresh_normal_order"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "refresh_normal_order"
+    ]
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["III", "IYI", "III"],
+  "key": {
+    "I": {"item": "minecraft:iron_ingot"},
+    "Y": {"item": "minecraft:yellow_dye"}
+  },
+  "result": {"id": "create_aerofreight:freight_platform", "count": 16}
+}

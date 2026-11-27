@@ -1,0 +1,7 @@
+{
+ "parent": "create_aerofreight:block/cargo_rim/panel_base",
+ "textures": {
+  "panel": "create_aerofreight:block/cargo_shell_yellow/panel",
+  "particle": "create_aerofreight:block/cargo_shell_yellow/panel"
+ }
+}

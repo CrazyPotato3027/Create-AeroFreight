@@ -1,0 +1,56 @@
+{
+ "parent": "minecraft:block/block",
+ "elements": [
+  {
+   "from": [
+    0,
+    15.98,
+    15
+   ],
+   "to": [
+    16,
+    16.02,
+    16
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      15,
+      16,
+      16
+     ],
+     "texture": "#frame",
+     "cullface": "up"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    15,
+    15.98
+   ],
+   "to": [
+    16,
+    16,
+    16.02
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      1
+     ],
+     "texture": "#frame",
+     "cullface": "south"
+    }
+   }
+  }
+ ],
+ "textures": {
+  "frame": "create_aerofreight:block/cargo_shell_shared/rim_metal"
+ }
+}

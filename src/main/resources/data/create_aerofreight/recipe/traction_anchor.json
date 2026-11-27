@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [" I ", "RCR", " I "],
+  "key": {
+    "I": {"item": "create:iron_sheet"},
+    "R": {"item": "minecraft:redstone"},
+    "C": {"item": "create:brass_casing"}
+  },
+  "result": {"id": "create_aerofreight:traction_anchor", "count": 1}
+}

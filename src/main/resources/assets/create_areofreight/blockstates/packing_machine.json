@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": {"model": "create_aerofreight:block/packing_machine"}
+  }
+}

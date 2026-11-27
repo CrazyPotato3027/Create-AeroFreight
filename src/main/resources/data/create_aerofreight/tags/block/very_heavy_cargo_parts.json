@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "create_aerofreight:cargo_container_small",
+    "create_aerofreight:cargo_shell_small",
+    "create_aerofreight:cargo_frame"
+  ]
+}
