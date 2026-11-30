@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
-package cn.blockforge.generated.createareofreight.client;
+package cn.blockforge.generated.createareofreight;
 
 import net.minecraft.core.BlockPos;
 
@@ -14,7 +14,7 @@ import java.util.Set;
 
 /** 为订单目的地提供跨界面稳定且互不冲突的边框颜色。 */
 public final class OrderDestinationColors {
-    static final List<Swatch> SWATCHES = List.of(
+    public static final List<Swatch> SWATCHES = List.of(
             new Swatch("red", 0xFFE05A5A),
             new Swatch("orange", 0xFFE89245),
             new Swatch("yellow", 0xFFE5C84B),
@@ -24,7 +24,7 @@ public final class OrderDestinationColors {
             new Swatch("purple", 0xFFAE72D1),
             new Swatch("white", 0xFFFFFFFF));
 
-    record Swatch(String name, int color) {}
+    public record Swatch(String name, int color) {}
 
     private OrderDestinationColors() {
     }

@@ -4,9 +4,12 @@ package cn.blockforge.generated.createareofreight.item;
 
 import cn.blockforge.generated.createareofreight.ActiveFreightOrder;
 import cn.blockforge.generated.createareofreight.CargoIndexService;
+import cn.blockforge.generated.createareofreight.CargoLocateHighlightPayload;
 import cn.blockforge.generated.createareofreight.FreightGameplayConfig;
 import cn.blockforge.generated.createareofreight.GeneratedMod;
+import cn.blockforge.generated.createareofreight.OrderDestinationColors;
 import cn.blockforge.generated.createareofreight.StationWorldData;
+import cn.blockforge.generated.createareofreight.application.cargo.PhysicalCargoService;
 import cn.blockforge.generated.createareofreight.block.DispatchStationBlock;
 import cn.blockforge.generated.createareofreight.block.NearbyDispatchStationAccess;
 import cn.blockforge.generated.createareofreight.infrastructure.neoforge.OrderMenuProvider;
@@ -23,6 +26,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -254,8 +258,8 @@ public final class FreightManifestMenu extends AbstractContainerMenu {
         }
         if (id >= LOCATE_BUTTON_BASE && id < LOCATE_BUTTON_BASE + visible.size()) {
             ActiveFreightOrder order = visible.get(id - LOCATE_BUTTON_BASE);
-            CargoIndexService.CargoLocation location = DispatchStationBlock.currentCargoLocation(
-                    (ServerLevel) player.level(), order);
+            ServerLevel level = serverPlayer.serverLevel();
+            CargoIndexService.CargoLocation location = DispatchStationBlock.currentCargoLocation(level, order);
             if (location == null) {
                 serverPlayer.displayClientMessage(Component.translatable(
                         "message.create_aerofreight.cargo_location_unavailable", order.id()), false);
@@ -268,6 +272,17 @@ public final class FreightManifestMenu extends AbstractContainerMenu {
             serverPlayer.displayClientMessage(Component.translatable(translation, order.id(),
                     location.dimension().toString(), cargoPosition.getX(), cargoPosition.getY(),
                     cargoPosition.getZ()), false);
+            if (!location.lastKnown() && level.dimension().location().equals(location.dimension())
+                    && serverPlayer.connection.hasChannel(CargoLocateHighlightPayload.TYPE)) {
+                var cargo = PhysicalCargoService.INSTANCE.findLoaded(level, order.cargoSublevelUuid());
+                if (cargo != null) {
+                    var colors = OrderDestinationColors.forDestinations(orders().stream()
+                            .map(ActiveFreightOrder::destination).toList());
+                    int color = colors.getOrDefault(order.destination(), OrderDestinationColors.borderColor(order.destination()));
+                    PacketDistributor.sendToPlayer(serverPlayer,
+                            new CargoLocateHighlightPayload(location.dimension(), cargo.getUniqueId(), color));
+                }
+            }
             return true;
         }
         if (id == NEARBY_STATION_BUTTON) {

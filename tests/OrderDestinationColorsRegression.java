@@ -11,9 +11,9 @@ public final class OrderDestinationColorsRegression {
     public static void main(String[] args) throws Exception {
         Path root = args.length == 0 ? Path.of(".") : Path.of(args[0]);
         Path production = root.resolve(
-                "src/main/java/cn/blockforge/generated/createareofreight/client/OrderDestinationColors.java");
+                "src/main/java/cn/blockforge/generated/createareofreight/OrderDestinationColors.java");
         String source = Files.readString(production)
-                .replace("package cn.blockforge.generated.createareofreight.client;", "")
+                .replace("package cn.blockforge.generated.createareofreight;", "")
                 .replace("import net.minecraft.core.BlockPos;", "")
                 .replace("public final class OrderDestinationColors", """
                         record BlockPos(int x, int y, int z) {

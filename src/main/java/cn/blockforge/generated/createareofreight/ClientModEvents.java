@@ -11,6 +11,7 @@ import cn.blockforge.generated.createareofreight.client.FreightReceiverRangeScre
 import cn.blockforge.generated.createareofreight.client.NavigationChamberRenderer;
 import cn.blockforge.generated.createareofreight.client.NavigationChamberScreen;
 import cn.blockforge.generated.createareofreight.client.CargoGeneratorScreen;
+import cn.blockforge.generated.createareofreight.client.CargoLocateOutline;
 import cn.blockforge.generated.createareofreight.client.CargoListScreen;
 import cn.blockforge.generated.createareofreight.client.PackingMachineScreen;
 import cn.blockforge.generated.createareofreight.client.OrderMachineScreen;
@@ -108,6 +109,7 @@ public final class ClientModEvents {
             }
         });
         DisplayConfigSyncPayload.setClientHandler(cn.blockforge.generated.createareofreight.client.ServerDisplayState::accept);
+        CargoLocateHighlightPayload.setClientHandler(CargoLocateOutline::accept);
         PlayerPlatformSyncPayload.setClientHandler(payload -> Minecraft.getInstance().execute(() -> {
             if (Minecraft.getInstance().screen instanceof PlayerPlatformScreen screen) {
                 screen.onPlatformSync(payload);

@@ -2,6 +2,7 @@
 
 package cn.blockforge.generated.createareofreight.client;
 
+import cn.blockforge.generated.createareofreight.OrderDestinationColors;
 import cn.blockforge.generated.createareofreight.GeneratedMod;
 import cn.blockforge.generated.createareofreight.StationWorldData.FreightOrder;
 import cn.blockforge.generated.createareofreight.application.order.RouteOrderPath;

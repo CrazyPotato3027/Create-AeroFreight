@@ -2,6 +2,7 @@
 
 package cn.blockforge.generated.createareofreight.infrastructure.neoforge;
 
+import cn.blockforge.generated.createareofreight.CargoLocateHighlightPayload;
 import cn.blockforge.generated.createareofreight.PlatformGroupPayload;
 import cn.blockforge.generated.createareofreight.PlayerOrderSyncPayload;
 import cn.blockforge.generated.createareofreight.PlayerPlatformSyncPayload;
@@ -35,6 +36,9 @@ public final class ModNetwork {
     }
 
     private static void onRegister(RegisterPayloadHandlersEvent event) {
+        event.registrar("station-delivery-7").optional()
+                .playToClient(CargoLocateHighlightPayload.TYPE, CargoLocateHighlightPayload.STREAM_CODEC,
+                        (payload, context) -> context.enqueueWork(() -> CargoLocateHighlightPayload.dispatchClient(payload)));
         cn.blockforge.generated.createareofreight.infrastructure.network.RoutePackets.register(event.registrar("station-delivery-7"));
         event.registrar("station-delivery-7")
                 .playToServer(cn.blockforge.generated.createareofreight.StationLikePayload.TYPE,

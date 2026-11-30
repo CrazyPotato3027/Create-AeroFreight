@@ -2,6 +2,7 @@
 
 package cn.blockforge.generated.createareofreight.client;
 
+import cn.blockforge.generated.createareofreight.OrderDestinationColors;
 import cn.blockforge.generated.createareofreight.GeneratedMod;
 import cn.blockforge.generated.createareofreight.api.client.StationGuiSprites;
 import cn.blockforge.generated.createareofreight.api.client.StationGuiType;
@@ -216,6 +217,12 @@ final class FreightGuiTheme {
     boolean blit(GuiGraphics graphics, ResourceLocation sprite, int x, int y, int width, int height) {
         if (!paper && !spriteOverrides.contains(sprite)) return false;
         graphics.blitSprite(sprite, x, y, width, height);
+        return true;
+    }
+
+    boolean blitBatched(GuiGraphics graphics, ResourceLocation sprite, int x, int y, int width, int height) {
+        if (!paper && !spriteOverrides.contains(sprite)) return false;
+        BatchedGuiSprite.blit(graphics, sprite, x, y, width, height);
         return true;
     }
 

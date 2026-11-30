@@ -9,17 +9,23 @@ import cn.blockforge.generated.createareofreight.PlayerStationAnnouncementResult
 import cn.blockforge.generated.createareofreight.PlayerStationData;
 import cn.blockforge.generated.createareofreight.block.PlayerPlatformMenu;
 import cn.blockforge.generated.createareofreight.block.RouteDispatchStationBlock;
-import net.minecraft.client.gui.GuiGraphics;
 import cn.blockforge.generated.createareofreight.client.ui.AdaptiveButtons;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.joml.Matrix4f;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /** 后方平台管理地图：每个格子对应一个世界方块，支持双击认领、缩放和平移。 */
@@ -39,7 +45,14 @@ public final class PlayerPlatformScreen extends CursorPreservingContainerScreen<
     private static final int LEGEND_COLUMN_GAP = 8;
     private static final double MIN_SCALE = 2.0;
     private static final double MAX_SCALE = 16.0;
-    private final Map<Long, PlayerStationData.PlatformView> platformByBlock = new HashMap<>();
+    private static final int MAP_RADIUS = PlayerPlatformMenu.MAP_RADIUS;
+    private static final int MAP_SIZE = PlayerPlatformMenu.MAP_SIZE;
+    private final int[] platformIndexByCell = new int[MAP_SIZE * MAP_SIZE];
+    private final List<List<PlatformRun>> platformRows = new ArrayList<>(MAP_SIZE);
+    private final List<PlatformMarker> platformMarkers = new ArrayList<>();
+    private final Map<Integer, Integer> groupNumbers = new HashMap<>();
+    private final Map<Integer, Component> groupTitles = new HashMap<>();
+    private int indexSnapshotVersion = -1;
     private double scale = 3.0;
     private double panX;
     private double panY;
@@ -69,6 +82,7 @@ public final class PlayerPlatformScreen extends CursorPreservingContainerScreen<
     @Override
     protected void init() {
         super.init();
+        updatePlatformIndex();
         visibilityButton = null;
         if (editingAnnouncement) {
             addAnnouncementWidgets();
@@ -243,10 +257,7 @@ public final class PlayerPlatformScreen extends CursorPreservingContainerScreen<
     }
 
     private int displayPlatformNumber(PlayerStationData.GroupView group) {
-        return menu.platforms().stream()
-                .filter(platform -> platform.groupId() == group.id())
-                .mapToInt(PlayerStationData.PlatformView::number)
-                .min().orElse(0);
+        return groupNumbers.getOrDefault(group.id(), 0);
     }
 
     private void click(int id) {
@@ -288,14 +299,14 @@ public final class PlayerPlatformScreen extends CursorPreservingContainerScreen<
         }
         graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xF0141B20);
         graphics.renderOutline(leftPos, topPos, imageWidth, imageHeight, 0xFFB04A4A);
-        guiTheme().blit(graphics, FreightGuiTheme.PLATFORM_BACKGROUND, leftPos, topPos, imageWidth, imageHeight);
+        guiTheme().blitBatched(graphics, FreightGuiTheme.PLATFORM_BACKGROUND, leftPos, topPos, imageWidth, imageHeight);
         if (editingAnnouncement) {
             renderAnnouncementEditor(graphics);
             return;
         }
         graphics.fill(leftPos + MAP_X, topPos + MAP_Y, leftPos + MAP_X + MAP_WIDTH,
                 topPos + MAP_Y + MAP_HEIGHT, 0xFF202C31);
-        guiTheme().blit(graphics, FreightGuiTheme.PLATFORM_MAP, leftPos + MAP_X, topPos + MAP_Y, MAP_WIDTH, MAP_HEIGHT);
+        guiTheme().blitBatched(graphics, FreightGuiTheme.PLATFORM_MAP, leftPos + MAP_X, topPos + MAP_Y, MAP_WIDTH, MAP_HEIGHT);
         int leftLegendWidth = LEGEND_RIGHT - LEGEND_LEFT - LEGEND_COLUMN_GAP;
         int rightLegendWidth = imageWidth - 16 - LEGEND_RIGHT;
         drawLegendEntry(graphics, leftPos + LEGEND_LEFT, topPos + 228, leftLegendWidth, 0xFF3C8ED1,
@@ -306,20 +317,19 @@ public final class PlayerPlatformScreen extends CursorPreservingContainerScreen<
                 Component.translatable("screen.create_aerofreight.platform_unavailable"));
         drawLegendEntry(graphics, leftPos + LEGEND_RIGHT, topPos + 240, rightLegendWidth, 0xFFB04AE8,
                 Component.translatable("screen.create_aerofreight.station_position"));
-        drawMap(graphics, mouseX, mouseY);
+        drawMap(graphics);
         int listTop = topPos + GROUP_LIST_TOP;
         int listHeight = GROUP_LIST_BOTTOM - GROUP_LIST_TOP;
-        if (!guiTheme().blit(graphics, FreightGuiTheme.PANEL, leftPos + 282, listTop, imageWidth - 288, listHeight)) {
+        if (!guiTheme().blitBatched(graphics, FreightGuiTheme.PANEL, leftPos + 282, listTop, imageWidth - 288, listHeight)) {
             graphics.fill(leftPos + 282, listTop, leftPos + imageWidth - 6, listTop + listHeight, 0xFF182126);
         }
         graphics.enableScissor(scissorStart(leftPos + 282), scissorStart(topPos + GROUP_LIST_TOP),
                 scissorEnd(leftPos + imageWidth - 6), scissorEnd(topPos + GROUP_LIST_BOTTOM));
-        int y = topPos + GROUP_LIST_TOP - groupScroll;
-        for (PlayerStationData.GroupView group : menu.groups()) {
-            String groupText = "#" + displayPlatformNumber(group) + " "
-                    + cn.blockforge.generated.createareofreight.BuiltinFreightNames.platformComponent(group.name(), group.defaultName()).getString()
-                    + " (" + group.size() + ")";
-            drawFitted(graphics, groupText, leftPos + 286, y + 4, 114,
+        int firstGroup = groupScroll / GROUP_ROW_HEIGHT;
+        int y = listTop - groupScroll % GROUP_ROW_HEIGHT;
+        for (int i = firstGroup; i < menu.groups().size() && y < listTop + listHeight; i++) {
+            var group = menu.groups().get(i);
+            drawFitted(graphics, groupTitles.get(group.id()).getString(), leftPos + 286, y + 4, 114,
                     group.id() == selectedGroupId ? 0xFFFFD45C : 0xFFF2D39B);
             guiTheme().draw(graphics, font, (group.generate() ? "G" : "-") + " / " + (group.submit() ? "S" : "-"),
                     leftPos + 410, y + 8, 0xFF9ED8A6);
@@ -358,42 +368,129 @@ public final class PlayerPlatformScreen extends CursorPreservingContainerScreen<
         init();
     }
 
-    private void drawMap(GuiGraphics graphics, int mouseX, int mouseY) {
-        platformByBlock.clear();
-        for (PlayerStationData.PlatformView platform : menu.platforms()) {
-            for (var position : platform.positions()) platformByBlock.put(position.asLong(), platform);
+    private void updatePlatformIndex() {
+        if (indexSnapshotVersion == menu.snapshotVersion()) return;
+        Arrays.fill(platformIndexByCell, -1);
+        platformRows.clear();
+        platformMarkers.clear();
+        groupNumbers.clear();
+        groupTitles.clear();
+        var station = menu.stationPos();
+        var platforms = menu.platforms();
+        for (int i = 0; i < platforms.size(); i++) {
+            var platform = platforms.get(i);
+            groupNumbers.merge(platform.groupId(), platform.number(), Math::min);
+            double sumX = 0;
+            double sumZ = 0;
+            for (var position : platform.positions()) {
+                int x = position.getX() - station.getX();
+                int z = position.getZ() - station.getZ();
+                sumX += x;
+                sumZ += z;
+                if (position.getY() == station.getY() - 1
+                        && Math.abs(x) <= MAP_RADIUS && Math.abs(z) <= MAP_RADIUS) {
+                    int cell = cellIndex(x, z);
+                    if (platformIndexByCell[cell] < 0) platformIndexByCell[cell] = i;
+                }
+            }
+            int count = platform.positions().size();
+            if (count > 0 && platform.claimStatus() == 1) {
+                platformMarkers.add(new PlatformMarker(sumX / count - 0.5, sumZ / count - 0.5,
+                        Integer.toString(platform.number())));
+            }
         }
-        int centerX = menu.stationPos().getX() - 0;
-        int centerZ = menu.stationPos().getZ() - 0;
+        for (int z = -MAP_RADIUS; z <= MAP_RADIUS; z++) {
+            List<PlatformRun> row = new ArrayList<>();
+            for (int start = -MAP_RADIUS; start <= MAP_RADIUS;) {
+                int index = platformIndexByCell[cellIndex(start, z)];
+                int end = start + 1;
+                while (end <= MAP_RADIUS && platformIndexByCell[cellIndex(end, z)] == index) end++;
+                if (index >= 0) row.add(new PlatformRun(start, end, platforms.get(index)));
+                start = end;
+            }
+            platformRows.add(row);
+        }
+        for (var group : menu.groups()) {
+            var label = Component.literal("#" + displayPlatformNumber(group) + " ")
+                    .append(cn.blockforge.generated.createareofreight.BuiltinFreightNames
+                            .platformComponent(group.name(), group.defaultName()))
+                    .append(" (" + group.size() + ")");
+            groupTitles.put(group.id(), label);
+        }
+        indexSnapshotVersion = menu.snapshotVersion();
+    }
+
+    private void drawMap(GuiGraphics graphics) {
         int mapLeft = leftPos + MAP_X;
         int mapTop = topPos + MAP_Y;
         int mapCenterX = mapLeft + MAP_WIDTH / 2;
         int mapCenterY = mapTop + MAP_HEIGHT / 2;
+        int mapRight = mapLeft + MAP_WIDTH;
+        int mapBottom = mapTop + MAP_HEIGHT;
         graphics.enableScissor(scissorStart(mapLeft), scissorStart(mapTop),
-                scissorEnd(mapLeft + MAP_WIDTH), scissorEnd(mapTop + MAP_HEIGHT));
-        for (int localX = -PlayerPlatformMenu.MAP_RADIUS; localX <= PlayerPlatformMenu.MAP_RADIUS; localX++) {
-            for (int localZ = -PlayerPlatformMenu.MAP_RADIUS; localZ <= PlayerPlatformMenu.MAP_RADIUS; localZ++) {
-                int worldX = centerX + localX;
-                int worldZ = centerZ + localZ;
-                int x = (int) Math.floor(mapCenterX + (localX - 0.5) * scale + panX);
-                int y = (int) Math.floor(mapCenterY + (localZ - 0.5) * scale + panY);
-                int nextX = (int) Math.ceil(mapCenterX + (localX + 0.5) * scale + panX);
-                int nextY = (int) Math.ceil(mapCenterY + (localZ + 0.5) * scale + panY);
-                PlayerStationData.PlatformView platform = platformByBlock.get(BlockPosKey(worldX, menu.stationPos().getY() - 1, worldZ));
-                int color = platform == null ? (guiTheme().paper ? 0xFFE7DFCB : 0xFF38484C) : platform.claimStatus() == 1 ? 0xFF4EAF69
-                        : platform.claimStatus() == 2 ? 0xFFD45151 : 0xFF3C8ED1;
-                if (selectedPlatformNumber > 0 && platform != null && platform.number() == selectedPlatformNumber) color = 0xFF7ED48D;
-                graphics.fill(x, y, Math.max(x + 1, nextX), Math.max(y + 1, nextY), color);
-                if (scale >= 4.5) graphics.renderOutline(x, y, Math.max(1, nextX - x), Math.max(1, nextY - y), 0x553F565A);
+                scissorEnd(mapRight), scissorEnd(mapBottom));
+        double originX = mapCenterX + panX;
+        double originZ = mapCenterY + panY;
+        float left = Math.max(mapLeft, edge(originX, -MAP_RADIUS));
+        float right = Math.min(mapRight, edge(originX, MAP_RADIUS + 1));
+        float top = Math.max(mapTop, edge(originZ, -MAP_RADIUS));
+        float bottom = Math.min(mapBottom, edge(originZ, MAP_RADIUS + 1));
+        if (left < right && top < bottom) {
+            int firstRow = Math.max(-MAP_RADIUS, axisCell(top, originZ));
+            int lastRow = Math.min(MAP_RADIUS, axisCell(bottom, originZ));
+            var pose = graphics.pose().last().pose();
+            var vertices = graphics.bufferSource().getBuffer(RenderType.gui());
+            mapQuad(vertices, pose, left, top, right, bottom, guiTheme().paper ? 0xFFE7DFCB : 0xFF38484C);
+            for (int row = firstRow; row <= lastRow; row++) {
+                float rowTop = Math.max(top, edge(originZ, row));
+                float rowBottom = Math.min(bottom, edge(originZ, row + 1));
+                for (var run : platformRows.get(row + MAP_RADIUS)) {
+                    float start = Math.max(left, edge(originX, run.start()));
+                    float end = Math.min(right, edge(originX, run.end()));
+                    if (start < end) mapQuad(vertices, pose, start, rowTop, end, rowBottom, platformColor(run.platform()));
+                }
             }
+            if (scale >= 4.5) {
+                drawGridLines(vertices, pose, originX, left, right, top, bottom, true);
+                drawGridLines(vertices, pose, originZ, top, bottom, left, right, false);
+            }
+            graphics.flush();
         }
-        graphics.disableScissor();
-        graphics.enableScissor(scissorStart(mapLeft), scissorStart(mapTop),
-                scissorEnd(mapLeft + MAP_WIDTH), scissorEnd(mapTop + MAP_HEIGHT));
         drawStationMarker(graphics, mapCenterX, mapCenterY);
-        drawPlatformNumbers(graphics, mapCenterX, mapCenterY);
+        drawPlatformNumbers(graphics, originX, originZ, mapLeft, mapTop, mapRight, mapBottom);
         graphics.disableScissor();
         graphics.renderOutline(mapLeft, mapTop, MAP_WIDTH, MAP_HEIGHT, 0xFF6F8C8D);
+    }
+
+    private int platformColor(PlayerStationData.PlatformView platform) {
+        if (selectedPlatformNumber > 0 && platform.number() == selectedPlatformNumber) return 0xFF7ED48D;
+        return switch (platform.claimStatus()) {
+            case 1 -> 0xFF4EAF69;
+            case 2 -> 0xFFD45151;
+            default -> 0xFF3C8ED1;
+        };
+    }
+
+    private void drawGridLines(VertexConsumer vertices, Matrix4f pose, double origin, float start, float end,
+                               float crossStart, float crossEnd, boolean vertical) {
+        int first = Math.max(-MAP_RADIUS, axisCell(start, origin));
+        int last = Math.min(MAP_RADIUS + 1, axisCell(end, origin) + 1);
+        for (int cell = first; cell <= last; cell++) {
+            float boundary = edge(origin, cell);
+            float low = Math.max(start, boundary - 0.5F);
+            float high = Math.min(end, boundary + 0.5F);
+            if (low >= high) continue;
+            if (vertical) mapQuad(vertices, pose, low, crossStart, high, crossEnd, 0x553F565A);
+            else mapQuad(vertices, pose, crossStart, low, crossEnd, high, 0x553F565A);
+        }
+    }
+
+    private static void mapQuad(VertexConsumer vertices, Matrix4f pose, float x0, float y0,
+                                float x1, float y1, int color) {
+        vertices.addVertex(pose, x0, y0, 0).setColor(color);
+        vertices.addVertex(pose, x0, y1, 0).setColor(color);
+        vertices.addVertex(pose, x1, y1, 0).setColor(color);
+        vertices.addVertex(pose, x1, y0, 0).setColor(color);
     }
 
     private void drawStationMarker(GuiGraphics graphics, int mapCenterX, int mapCenterY) {
@@ -404,38 +501,44 @@ public final class PlayerPlatformScreen extends CursorPreservingContainerScreen<
         graphics.renderOutline(x, y, size, size, 0xFFF1C8FF);
     }
 
-    private void drawPlatformNumbers(GuiGraphics graphics, int mapCenterX, int mapCenterY) {
-        for (PlayerStationData.PlatformView platform : menu.platforms()) {
-            if (platform.positions().isEmpty() || platform.claimStatus() != 1) continue;
-            double worldX = platform.positions().stream().mapToInt(position -> position.getX()).average().orElse(menu.stationPos().getX());
-            double worldZ = platform.positions().stream().mapToInt(position -> position.getZ()).average().orElse(menu.stationPos().getZ());
-            int x = (int) Math.round(mapCenterX + (worldX - menu.stationPos().getX() - 0.5) * scale + panX);
-            int y = (int) Math.round(mapCenterY + (worldZ - menu.stationPos().getZ() - 0.5) * scale + panY);
-            String label = Integer.toString(platform.number());
+    private void drawPlatformNumbers(GuiGraphics graphics, double originX, double originZ,
+                                     int left, int top, int right, int bottom) {
+        int size = Math.max(10, Math.min(18, (int) Math.round(scale * 1.35)));
+        for (var marker : platformMarkers) {
+            int x = (int) Math.round(originX + marker.x() * scale);
+            int y = (int) Math.round(originZ + marker.z() * scale);
+            String label = marker.label();
             int width = font.width(label);
-            int size = Math.max(10, Math.min(18, (int) Math.round(scale * 1.35)));
+            if (x + width / 2 + 4 <= left || x - width / 2 - 3 >= right
+                    || y + size / 2 + 3 <= top || y - size / 2 - 2 >= bottom) continue;
             graphics.fill(x - width / 2 - 3, y - size / 2 - 2, x + width / 2 + 4, y + size / 2 + 3, 0xDD182126);
             graphics.renderOutline(x - width / 2 - 3, y - size / 2 - 2, width + 7, size + 5, 0xFFEEE0B0);
             graphics.drawString(font, label, x - width / 2, y - 3, 0xFFFFD45C, guiTheme().shadow(true));
         }
     }
 
-    private static long BlockPosKey(int x, int y, int z) {
-        return net.minecraft.core.BlockPos.asLong(x, y, z);
+    private record PlatformRun(int start, int end, PlayerStationData.PlatformView platform) {}
+
+    private record PlatformMarker(double x, double z, String label) {}
+
+    private float edge(double origin, int cell) {
+        return (float) (origin + (cell - 0.5) * scale);
+    }
+
+    private int axisCell(double mouse, double origin) {
+        return (int) Math.floor((mouse - origin) / scale + 0.5);
     }
 
     private int cellIndex(int localX, int localZ) {
-        return (localX + PlayerPlatformMenu.MAP_RADIUS) * PlayerPlatformMenu.MAP_SIZE
-                + (localZ + PlayerPlatformMenu.MAP_RADIUS);
+        return (localZ + MAP_RADIUS) * MAP_SIZE + (localX + MAP_RADIUS);
     }
 
     private int cellAt(double mouseX, double mouseY) {
         int mapCenterX = leftPos + MAP_X + MAP_WIDTH / 2;
         int mapCenterY = topPos + MAP_Y + MAP_HEIGHT / 2;
-        int localX = (int) Math.floor((mouseX - mapCenterX - panX) / scale + 0.5);
-        int localZ = (int) Math.floor((mouseY - mapCenterY - panY) / scale + 0.5);
-        if (localX < -PlayerPlatformMenu.MAP_RADIUS || localX > PlayerPlatformMenu.MAP_RADIUS
-                || localZ < -PlayerPlatformMenu.MAP_RADIUS || localZ > PlayerPlatformMenu.MAP_RADIUS) return -1;
+        int localX = axisCell(mouseX, mapCenterX + panX);
+        int localZ = axisCell(mouseY, mapCenterY + panY);
+        if (Math.abs(localX) > MAP_RADIUS || Math.abs(localZ) > MAP_RADIUS) return -1;
         return cellIndex(localX, localZ);
     }
 
@@ -459,20 +562,14 @@ public final class PlayerPlatformScreen extends CursorPreservingContainerScreen<
         if (inMap(interfaceMouseX, interfaceMouseY) && button == 0) {
             int cell = cellAt(interfaceMouseX, interfaceMouseY);
             if (cell < 0) return true;
-            int localX = cell / PlayerPlatformMenu.MAP_SIZE - PlayerPlatformMenu.MAP_RADIUS;
-            int localZ = cell % PlayerPlatformMenu.MAP_SIZE - PlayerPlatformMenu.MAP_RADIUS;
-            PlayerStationData.PlatformView platform = menu.platforms().stream()
-                    .filter(candidate -> candidate.positions().stream().anyMatch(position ->
-                            position.getX() == menu.stationPos().getX() + localX
-                                    && position.getY() == menu.stationPos().getY() - 1
-                                    && position.getZ() == menu.stationPos().getZ() + localZ))
-                    .findFirst().orElse(null);
+            updatePlatformIndex();
+            int platformIndex = platformIndexByCell[cell];
+            var platform = platformIndex < 0 ? null : menu.platforms().get(platformIndex);
             selectedPlatformNumber = platform == null ? -1 : platform.number();
             long now = System.currentTimeMillis();
             if (platform != null && platform.claimStatus() == 0
                     && lastClickedPlatformNumber == platform.number() && now - lastPlatformClickTime <= 350L) {
-                int platformIndex = menu.platforms().indexOf(platform);
-                if (platformIndex >= 0) click(20000 + platformIndex);
+                click(20000 + platformIndex);
                 lastClickedPlatformNumber = -1;
                 lastPlatformClickTime = 0L;
             } else {

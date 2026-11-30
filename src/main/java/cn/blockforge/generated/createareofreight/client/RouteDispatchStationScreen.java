@@ -2,6 +2,7 @@
 
 package cn.blockforge.generated.createareofreight.client;
 
+import cn.blockforge.generated.createareofreight.OrderDestinationColors;
 import cn.blockforge.generated.createareofreight.BuiltinFreightNames;
 import cn.blockforge.generated.createareofreight.RouteStationData;
 import cn.blockforge.generated.createareofreight.StationStatistics;
