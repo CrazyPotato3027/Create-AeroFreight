@@ -1,6 +1,7 @@
 /.gradle/
 /build/
 /libs/reference/
+/logs/
 /run/
 /runs/
 /out/
