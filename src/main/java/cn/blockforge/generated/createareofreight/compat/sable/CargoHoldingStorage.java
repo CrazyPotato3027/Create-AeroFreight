@@ -49,6 +49,10 @@ public final class CargoHoldingStorage {
     };
 
     public static void erase(SubLevelHoldingChunkMap holdingMap, HoldingSubLevel holding) throws IOException {
+        if (BetterTpsHoldingStorage.isActive(holdingMap)) {
+            BetterTpsHoldingStorage.retire(holdingMap, holding);
+            return;
+        }
         var pointer = holding.pointer();
         Object storage = holdingMap.getStorage();
         Method access = FILE_ACCESS.get(storage.getClass()).orElseThrow(() ->

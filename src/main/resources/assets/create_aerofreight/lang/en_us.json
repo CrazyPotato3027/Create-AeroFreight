@@ -1,5 +1,6 @@
 {
   "message.create_aerofreight.cargo_station_mismatch": "Cargo template %s is not allowed in this dispatch station's dimension or biome.",
+  "message.create_aerofreight.cargo_glue_blocked": "Order cargo cannot be glued to another structure. Use the Cargo Interface instead.",
   "message.create_aerofreight.validation.cargo_placement": "Invalid or duplicate cargo file rule: %s",
   "introduction.create_aerofreight.animal_transport.commissioner.steve": "Steve",
   "introduction.create_aerofreight.animal_transport.steve.title": "Job Note ${order_id}",

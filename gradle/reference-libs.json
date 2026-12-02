@@ -83,5 +83,12 @@
     "entry": "META-INF/jarjar/dev.simulated_team.simulated.simulated-neoforge-1.21.1-1.3.0.jar",
     "sha256": "9cbfdaf421b450727232d7a2de5f9e2ab826ac2113a25fb1286ba431a1a8a403",
     "classpath": true
+  },
+  {
+    "file": "veil-neoforge-1.21.1-4.1.4.jar",
+    "archive": "sable-neoforge-1.21.1-2.0.3.jar",
+    "entry": "META-INF/jarjar/veil-neoforge-1.21.1-4.1.4.jar",
+    "sha256": "9c2899086a96339245b5abde82879011753871f25443df9581881f29596a7180",
+    "classpath": true
   }
 ]

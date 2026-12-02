@@ -18,6 +18,8 @@ public final class CargoIndexBoundaryRegression {
         String playerStation = read(root, "src/main/java/cn/blockforge/generated/createareofreight/block/PlayerDispatchStationBlock.java");
         String commands = read(root, "src/main/java/cn/blockforge/generated/createareofreight/infrastructure/neoforge/ServerEvents.java");
         String mixin = read(root, "src/main/java/cn/blockforge/generated/createareofreight/mixin/sable/SubLevelHoldingChunkMapMixin.java");
+        String cargoDataMixin = read(root, "src/main/java/cn/blockforge/generated/createareofreight/mixin/sable/ServerSubLevelCargoDataMixin.java");
+        String betterTpsMixin = read(root, "src/main/java/cn/blockforge/generated/createareofreight/mixin/sable/BetterTpsHoldingPromoterMixin.java");
         String unloadMixin = read(root, "src/main/java/cn/blockforge/generated/createareofreight/mixin/sable/SubLevelUnloadMixin.java");
         String index = read(root, "src/main/java/cn/blockforge/generated/createareofreight/CargoIndexSavedData.java");
         String manifest = read(root, "src/main/java/cn/blockforge/generated/createareofreight/item/FreightManifestMenu.java");
@@ -88,10 +90,18 @@ public final class CargoIndexBoundaryRegression {
                         && mixin.contains("shouldBlockHoldingLoad(level, holding)")
                         && mixin.contains("callback.cancel()"),
                 "待删除货物必须在 Sable 完整加载前被拦截");
-        require(mixin.contains("at = @At(\"TAIL\")")
-                        && mixin.contains("CargoIndexService.restoreIndexAfterHoldingLoad(cargo)")
+        require(cargoDataMixin.contains("method = \"setUserDataTag\", at = @At(\"TAIL\")")
+                        && cargoDataMixin.contains("CargoIndexService.queueIndexRestore(")
+                        && maintenance.contains("container.getSubLevel(uuid) instanceof ServerSubLevel cargo")
+                        && maintenance.contains("restoreIndexAfterHoldingLoad(cargo)")
                         && service.contains("userData.getBoolean(CARGO_MARKER)"),
                 "旧版本误删索引的磁盘货物重新加载后必须按货物标记自愈，且不得登记其它物理结构");
+        require(betterTpsMixin.contains("@Pseudo")
+                        && betterTpsMixin.contains("@ModifyVariable(method = \"promote(Ljava/util/Collection;)V\"")
+                        && betterTpsMixin.contains("shouldBlockHoldingLoad(level, holding)")
+                        && betterTpsMixin.contains("restoreQuarantined(holdingMap, holding)")
+                        && mixin.contains("BetterTpsHoldingStorage.isActive(holdingMap)"),
+                "事务引擎应在任何组成员解码之前单独拦截待删货物，并保留无法确认删除的数据");
         require(unloadMixin.contains("CargoIndexService.onSubLevelRemoving(cargo, reason)")
                         && service.contains("reason == SubLevelRemovalReason.UNLOADED")
                         && service.contains("recordUnloadPosition(cargo)"),
@@ -171,8 +181,8 @@ public final class CargoIndexBoundaryRegression {
         require(eraseHolding.indexOf("holding.pointer() == null")
                         < eraseHolding.indexOf("CargoHoldingStorage.erase(holdingMap, holding)")
                         && eraseHolding.contains("catch (IOException | RuntimeException exception)")
-                        && finishBlockedHolding.contains("holding.pointer() == null || eraseStoredHolding"),
-                "Sable 过渡态 Holding 的空磁盘指针不得传入存储接口，并须在加载被取消后完成索引收尾");
+                        && finishBlockedHolding.contains("holding.pointer() == null) return !BetterTpsHoldingStorage.isActive(holdingMap)"),
+                "Sable 过渡态 Holding 的空磁盘指针不得传入存储接口，事务引擎须保留尚未确认的删除");
         require(index.contains("LinkedOrderCargos")
                         && index.contains("ReconciledOrderOwners")
                         && index.contains("public void reconcileOrderLinks")

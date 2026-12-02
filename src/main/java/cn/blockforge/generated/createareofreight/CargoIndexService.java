@@ -13,6 +13,7 @@ import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.ticket.SubLevelLoadingTicketType;
 import dev.ryanhcode.sable.companion.math.BoundingBox3dc;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.storage.HoldingSubLevel;
 import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
 import dev.ryanhcode.sable.sublevel.storage.holding.SubLevelHoldingChunkMap;
@@ -38,6 +39,7 @@ import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.lang.reflect.Method;
 import java.io.IOException;
+import cn.blockforge.generated.createareofreight.compat.sable.BetterTpsHoldingStorage;
 import cn.blockforge.generated.createareofreight.compat.sable.CargoHoldingStorage;
 import cn.blockforge.generated.createareofreight.compat.sable.HoldingDeletionAccess;
 
@@ -92,9 +94,15 @@ public final class CargoIndexService {
      * 只有自身用户数据已经带货物标记的子世界会进入恢复流程，绝不登记飞船等其它结构。
      */
     public static void restoreIndexAfterHoldingLoad(ServerSubLevel cargo) {
-        if (cargo == null || cargo.isRemoved()) return;
-        CompoundTag userData = cargo.getUserDataTag();
-        if (userData != null && userData.getBoolean(CARGO_MARKER)) register(cargo);
+        if (cargo == null || cargo.isRemoved() || !isMarkedCargo(cargo)) return;
+        CargoIndexSavedData index = CargoIndexSavedData.get(cargo.getLevel());
+        UUID uuid = cargo.getUniqueId();
+        if (!index.isPendingDeletion(uuid) && !index.isDeletionTombstone(uuid)) register(cargo);
+    }
+
+    /** Both Sable decoders apply user data after allocation. Defer until any group rollback has completed. */
+    public static void queueIndexRestore(ServerSubLevel cargo) {
+        if (!cargo.isRemoved() && isMarkedCargo(cargo)) loadedState(cargo.getLevel()).pendingRestores.add(cargo.getUniqueId());
     }
 
     public static void markForDeletion(ServerLevel level, UUID uuid) {
@@ -189,6 +197,11 @@ public final class CargoIndexService {
         ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
         if (container == null) return;
         CargoIndexSavedData index = CargoIndexSavedData.get(level);
+        var pendingRestores = loadedState(level).pendingRestores;
+        for (UUID uuid : pendingRestores) {
+            if (container.getSubLevel(uuid) instanceof ServerSubLevel cargo) restoreIndexAfterHoldingLoad(cargo);
+        }
+        pendingRestores.clear();
         removeCargoBelowVoid(level, container, index);
         // 死亡保护票据每秒维护一次；待删除隔离仍保持每十秒处理，避免扩大常规清理开销。
         if (level.getGameTime() % 20L == 0L) {
@@ -418,7 +431,9 @@ public final class CargoIndexService {
         CargoIndexSavedData index = CargoIndexSavedData.get(cargo.getLevel());
         if (!index.contains(cargo.getUniqueId()) && !isMarkedCargo(cargo)) return;
         if (reason == SubLevelRemovalReason.UNLOADED) recordUnloadPosition(cargo);
-        loadedState(cargo.getLevel()).ids.remove(cargo.getUniqueId());
+        LoadedCargoState loaded = loadedState(cargo.getLevel());
+        loaded.ids.remove(cargo.getUniqueId());
+        loaded.pendingRestores.remove(cargo.getUniqueId());
     }
 
     private static LoadedCargoState loadedState(ServerLevel level) {
@@ -437,6 +452,7 @@ public final class CargoIndexService {
 
     private static final class LoadedCargoState {
         private final Set<UUID> ids = new LinkedHashSet<>();
+        private final Set<UUID> pendingRestores = new LinkedHashSet<>();
         private boolean initialized;
     }
 
@@ -952,7 +968,10 @@ public final class CargoIndexService {
     private static void finishStoredDeletion(ServerLevel level, CargoIndexSavedData.CargoRecord record,
                                              boolean keepOrderReferenceInvalidation) {
         CargoIndexSavedData index = CargoIndexSavedData.get(level);
-        index.markDeletionTombstone(record.uuid());
+        var container = SubLevelContainer.getContainer(level);
+        if (container != null && container.getHoldingChunkMap().getHoldingSubLevel(record.uuid()) != null) {
+            index.markDeletionTombstone(record.uuid());
+        }
         finishLoadedDeletion(level, record, keepOrderReferenceInvalidation);
     }
 
@@ -975,6 +994,11 @@ public final class CargoIndexService {
     private static boolean isMarkedCargo(ServerSubLevel cargo) {
         CompoundTag userData = cargo == null ? null : cargo.getUserDataTag();
         return userData != null && userData.getBoolean(CARGO_MARKER);
+    }
+
+    /** 兼容层按 Sable 通用类型判断，只有服务端子世界才携带 user_data 标记。 */
+    public static boolean isMarkedCargo(SubLevel cargo) {
+        return cargo instanceof ServerSubLevel serverCargo && isMarkedCargo(serverCargo);
     }
 
     private static boolean isMarkedCargo(HoldingSubLevel holding) {
@@ -1009,12 +1033,14 @@ public final class CargoIndexService {
     }
 
     /**
-     * 已进入 loadHoldingSubLevel 的 HEAD，调用方会取消加载并从 Holding 映射移除该货物。
-     * 空指针表示这份完整 NBT 没有可额外擦除的磁盘地址；丢弃当前 Holding 后即可完成索引收尾。
+     * Stock Sable can discard an in-memory holding with no pointer. The transactional engine may
+     * still have an unpublished slot, so preserve that holding until it can retire a verified pointer.
      */
     private static boolean finishBlockedHoldingStorage(CargoIndexSavedData index, SubLevelHoldingChunkMap holdingMap,
                                                         HoldingSubLevel holding) {
-        return holding != null && (holding.pointer() == null || eraseStoredHolding(index, holdingMap, holding));
+        if (holding == null) return false;
+        if (holding.pointer() == null) return !BetterTpsHoldingStorage.isActive(holdingMap);
+        return eraseStoredHolding(index, holdingMap, holding);
     }
 
     public record ClearResult(int indexed, int loaded, int holding, int activeOrders) {

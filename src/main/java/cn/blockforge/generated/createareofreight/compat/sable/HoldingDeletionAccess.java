@@ -4,8 +4,9 @@ package cn.blockforge.generated.createareofreight.compat.sable;
 
 import java.util.UUID;
 
-/** Implemented by the existing holding-map mixin; uses its existing map, without another injection target. */
+/** Both holding load paths share the same bounded retry queue. */
 public interface HoldingDeletionAccess {
     boolean createAeroFreight$isDeletionQueued(UUID uuid);
+    void createAeroFreight$queueDeletionRetry(UUID uuid);
     void createAeroFreight$retryDeletions(long gameTime);
 }

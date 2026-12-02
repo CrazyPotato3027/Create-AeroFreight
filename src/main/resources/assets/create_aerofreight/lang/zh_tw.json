@@ -1,5 +1,6 @@
 {
   "message.create_aerofreight.cargo_station_mismatch": "貨櫃範本 %s 不適用於此配送站的維度或生態域。",
+  "message.create_aerofreight.cargo_glue_blocked": "訂單貨物無法使用黏液球連接，請使用貨櫃接口。",
   "message.create_aerofreight.validation.cargo_placement": "貨物檔案規則無效或重複：%s",
   "introduction.create_aerofreight.animal_transport.commissioner.steve": "史蒂夫",
   "introduction.create_aerofreight.animal_transport.steve.title": "委託紙條 ${order_id}",

@@ -211,6 +211,7 @@ def regressionScripts = [
         'tests/StaticCargoCompatibilityRegression.java',
         'tests/CargoGenerationSpaceRegression.java',
         'tests/CargoIndexBoundaryRegression.java',
+        'tests/CargoGlueBoundaryRegression.java',
         'tests/ConfigCommentTeachingRegression.java',
         'tests/FreightManifestUiRegression.java',
         'tests/ScrollInteractionRegression.java',

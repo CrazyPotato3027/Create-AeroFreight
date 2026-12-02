@@ -5,10 +5,9 @@ package cn.blockforge.generated.createareofreight.mixin.sable;
 import cn.blockforge.generated.createareofreight.CargoIndexService;
 import cn.blockforge.generated.createareofreight.CargoIndexSavedData;
 import cn.blockforge.generated.createareofreight.application.cargo.DeletionRetryQueue;
+import cn.blockforge.generated.createareofreight.compat.sable.BetterTpsHoldingStorage;
 import cn.blockforge.generated.createareofreight.compat.sable.HoldingDeletionAccess;
 import org.spongepowered.asm.mixin.Unique;
-import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
-import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.storage.HoldingSubLevel;
 import dev.ryanhcode.sable.sublevel.storage.holding.SubLevelHoldingChunkMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
@@ -26,12 +25,13 @@ import java.util.UUID;
 @Mixin(value = SubLevelHoldingChunkMap.class, remap = false)
 public abstract class SubLevelHoldingChunkMapMixin implements HoldingDeletionAccess {
     @Shadow @Final private ServerLevel level;
-    @Shadow @Final private ServerSubLevelContainer container;
     @Shadow @Final private Object2ObjectMap<UUID, HoldingSubLevel> allHoldingSubLevels;
     @Unique private final DeletionRetryQueue<UUID> createAeroFreight$deletionRetries = new DeletionRetryQueue<>(200L, 16);
 
     @Inject(method = "loadHoldingSubLevel", at = @At("HEAD"), cancellable = true)
     private void createAeroFreight$blockDeletedCargo(HoldingSubLevel holding, CallbackInfo callback) {
+        var holdingMap = (SubLevelHoldingChunkMap) (Object) this;
+        if (BetterTpsHoldingStorage.isActive(holdingMap)) return; // The promoter owns its holding-group lifecycle.
         if (!CargoIndexService.shouldBlockHoldingLoad(level, holding)) return;
         UUID uuid = holding.data().uuid();
         CargoIndexSavedData index = CargoIndexSavedData.get(level);
@@ -41,10 +41,10 @@ public abstract class SubLevelHoldingChunkMapMixin implements HoldingDeletionAcc
             return;
         }
         if (!createAeroFreight$deletionRetries.contains(uuid)
-                && CargoIndexService.tryFinishBlockedHoldingDeletion(level, (SubLevelHoldingChunkMap) (Object) this, holding)) {
+                && CargoIndexService.tryFinishBlockedHoldingDeletion(level, holdingMap, holding)) {
             allHoldingSubLevels.remove(uuid, holding);
-        } else if (!index.isDeletionRetryPaused(uuid)) {
-            createAeroFreight$deletionRetries.schedule(uuid, level.getGameTime());
+        } else {
+            createAeroFreight$queueDeletionRetry(uuid);
         }
         callback.cancel();
     }
@@ -52,6 +52,13 @@ public abstract class SubLevelHoldingChunkMapMixin implements HoldingDeletionAcc
     @Override
     public boolean createAeroFreight$isDeletionQueued(UUID uuid) {
         return createAeroFreight$deletionRetries.contains(uuid);
+    }
+
+    @Override
+    public void createAeroFreight$queueDeletionRetry(UUID uuid) {
+        if (!CargoIndexSavedData.get(level).isDeletionRetryPaused(uuid)) {
+            createAeroFreight$deletionRetries.schedule(uuid, level.getGameTime());
+        }
     }
 
     @Override
@@ -70,12 +77,4 @@ public abstract class SubLevelHoldingChunkMapMixin implements HoldingDeletionAcc
         });
     }
 
-    /** 已持久化货物重新进入活动容器后，按其自身标记恢复旧版本误删的 UUID 索引。 */
-    @Inject(method = "loadHoldingSubLevel", at = @At("TAIL"))
-    private void createAeroFreight$restoreCargoIndex(HoldingSubLevel holding, CallbackInfo callback) {
-        var subLevel = container.getSubLevel(holding.data().uuid());
-        if (subLevel instanceof ServerSubLevel cargo) {
-            CargoIndexService.restoreIndexAfterHoldingLoad(cargo);
-        }
-    }
 }

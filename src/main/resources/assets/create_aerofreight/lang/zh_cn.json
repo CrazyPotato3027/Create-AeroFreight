@@ -1,5 +1,6 @@
 {
   "message.create_aerofreight.cargo_station_mismatch": "货柜模板 %s 不适用于此配送站的维度或群系。",
+  "message.create_aerofreight.cargo_glue_blocked": "订单货物无法使用黏液球连接，请使用货柜接口。",
   "message.create_aerofreight.validation.cargo_placement": "货物文件规则无效或重复：%s",
   "introduction.create_aerofreight.animal_transport.commissioner.steve": "史蒂夫",
   "introduction.create_aerofreight.animal_transport.steve.title": "委托纸条 ${order_id}",

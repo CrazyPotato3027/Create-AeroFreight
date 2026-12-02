@@ -12,8 +12,10 @@ import cn.blockforge.generated.createareofreight.infrastructure.persistence.Frei
 import cn.blockforge.generated.createareofreight.infrastructure.persistence.GuardedSavedData;
 import cn.blockforge.generated.createareofreight.infrastructure.persistence.OrderProvenanceCodec;
 import cn.blockforge.generated.createareofreight.compat.sable.CargoHoldingStorage;
+import cn.blockforge.generated.createareofreight.compat.sable.BetterTpsHoldingStorage;
 import dev.ryanhcode.sable.sublevel.storage.region.SubLevelStorageFile;
 import dev.ryanhcode.sable.sublevel.storage.serialization.SubLevelStorage;
+import dev.ryanhcode.sable.sublevel.storage.holding.SavedSubLevelPointer;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.core.RegistryAccess;
@@ -43,6 +45,7 @@ public final class PersistenceDeletionSafetyRegression {
             testVersions();
             testGuardedStorage(temp);
             testCheckedErase(temp);
+            testTransactionalErase();
             testIntegration(root);
             System.out.println("Persistence/deletion safety passed: bounded retries, failed I/O, UUID isolation, future-version rejection and unchanged saved files.");
         } finally {
@@ -312,6 +315,88 @@ public final class PersistenceDeletionSafetyRegression {
             FreightDataVersions.writeSavedData(tag); tag.putInt("Value", value); return tag;
         }
     }
+    private static void testTransactionalErase() throws Exception {
+        var retire = BetterTpsHoldingStorage.class.getDeclaredMethod("retireVerified",
+                Object.class, Object.class, GlobalSavedSubLevelPointer.class, UUID.class);
+        retire.setAccessible(true);
+        UUID cargo = UUID.randomUUID();
+        var pointer = new GlobalSavedSubLevelPointer(new ChunkPos(2, -3), (short) 1, (short) 9);
+        var engine = new TransactionEngine();
+        var storage = new TransactionStorage();
+        Action erase = () -> retire.invoke(null, engine, storage, pointer, cargo);
+
+        storage.read = new CheckedRead(ReadStatus.PRESENT, savedCargo(UUID.randomUUID(), true));
+        expectFailure(erase, IOException.class);
+        storage.read = new CheckedRead(ReadStatus.PRESENT, savedCargo(cargo, false));
+        expectFailure(erase, IOException.class);
+        storage.read = new CheckedRead(ReadStatus.IO_ERROR, null);
+        expectFailure(erase, IOException.class);
+        storage.read = new CheckedRead(ReadStatus.ABSENT, null);
+        expectFailure(erase, IOException.class);
+        require(engine.operations.isEmpty(), "unverified data must not enter the deletion transaction");
+
+        storage.read = new CheckedRead(ReadStatus.PRESENT, savedCargo(cargo, true));
+        engine.retireFails = true;
+        expectFailure(erase, IOException.class);
+        require(engine.operations.isEmpty(), "a failed journal write must keep the holding attached");
+        engine.retireFails = false;
+        erase.run();
+        require(engine.operations.equals(List.of("retire", "forget"))
+                        && cargo.equals(engine.retiredId) && pointer.equals(engine.retiredPointer)
+                        && pointer.chunkPos().equals(storage.chunk) && pointer.local().equals(storage.slot),
+                "the checked slot must be journaled before forgetting the holding");
+
+        storage.read = new CheckedRead(ReadStatus.ABSENT, null);
+        engine.knownAbsent = true;
+        engine.operations.clear();
+        erase.run();
+        require(engine.operations.equals(List.of("forget")), "an already absent UUID only needs unlinking");
+    }
+
+    private static SubLevelData savedCargo(UUID uuid, boolean marked) {
+        CompoundTag tag = new CompoundTag();
+        tag.putUUID("uuid", uuid);
+        CompoundTag userData = new CompoundTag();
+        userData.putBoolean(CargoIndexService.CARGO_MARKER, marked);
+        tag.put("user_data", userData);
+        return new SubLevelData(uuid, null, null, List.of(), tag);
+    }
+
+    private enum ReadStatus { PRESENT, ABSENT, IO_ERROR }
+
+    private record CheckedRead(ReadStatus status, SubLevelData value) {}
+
+    private static final class TransactionStorage {
+        private CheckedRead read;
+        private ChunkPos chunk;
+        private SavedSubLevelPointer slot;
+
+        public CheckedRead sablebettertps$loadSubLevelChecked(ChunkPos chunk, SavedSubLevelPointer slot) {
+            this.chunk = chunk;
+            this.slot = slot;
+            return read;
+        }
+    }
+
+    private static final class TransactionEngine {
+        private final List<String> operations = new ArrayList<>();
+        private boolean retireFails;
+        private boolean knownAbsent;
+        private UUID retiredId;
+        private GlobalSavedSubLevelPointer retiredPointer;
+
+        void retire(UUID uuid, GlobalSavedSubLevelPointer pointer) throws IOException {
+            if (retireFails) throw new IOException("simulated journal write failure");
+            retiredId = uuid;
+            retiredPointer = pointer;
+            operations.add("retire");
+        }
+
+        boolean isKnownAbsent(UUID uuid) { return knownAbsent; }
+
+        void forget(UUID uuid) { operations.add("forget"); }
+    }
+
     private static void testIntegration(Path root) throws Exception {
         Path pkg = root.resolve("src/main/java/cn/blockforge/generated/createareofreight");
         String mixin = Files.readString(pkg.resolve("mixin/sable/SubLevelHoldingChunkMapMixin.java"));
