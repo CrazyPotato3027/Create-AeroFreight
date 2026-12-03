@@ -21,8 +21,6 @@ public final class ModBootstrap {
     private ModBootstrap() {}
 
     public static void initialize(IEventBus modBus, ModContainer modContainer) {
-        cn.blockforge.generated.createareofreight.compat.migration.NamespaceMigration.migrateConfig(
-                net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get());
         ModConfigs.register(modBus, modContainer);
         ModRegistries.register(modBus);
         FreightAdvancements.register(modBus, NeoForge.EVENT_BUS);

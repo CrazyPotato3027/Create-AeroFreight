@@ -67,19 +67,6 @@ public final class NamespaceMigrationRegression {
             var loaded = cn.blockforge.generated.createareofreight.infrastructure.minecraft.ExternalNbtTemplate.load(nbt, BuiltInRegistries.BLOCK.asLookup());
             require(loaded.metadata().freightPlatforms().size() == 1 && loaded.metadata().occupied().size() == 1,
                     "legacy cargo/station NBT must keep platform metadata and load through StructureTemplate");
-            Path config = root.resolve("config/orders"); Files.createDirectories(config);
-            Path legacy = config.resolve("create_areofreight-normal.toml");
-            String original = "orders = [\"custom|cargo=Custom\"]\n# Custom /create_areofreight text must stay untouched\n";
-            Files.writeString(legacy, original);
-            NamespaceMigration.migrateConfig(root.resolve("config"));
-            Path renamed = config.resolve("create_aerofreight-normal.toml");
-            require(Files.readString(renamed).equals(original) && !Files.exists(legacy), "config values and comments must be preserved byte-for-byte");
-            require(Files.exists(root.resolve("config/migration-backups/namespace-v1/orders/create_areofreight-normal.toml")), "old config backup must exist");
-            NamespaceMigration.migrateConfig(root.resolve("config"));
-            require(Files.readString(renamed).equals(original), "repeated migration must be harmless");
-            Files.writeString(legacy, "orders=[]\n");
-            NamespaceMigration.migrateConfig(root.resolve("config"));
-            require(Files.readString(renamed).equals(original) && Files.exists(legacy), "conflicts must not overwrite either version");
             Path data = root.resolve("world/data"); Files.createDirectories(data);
             UUID uuid = UUID.randomUUID(); CompoundTag payload = new CompoundTag(); payload.putUUID("CargoUUID", uuid); payload.putLong("LikeCount", 19);
             CompoundTag file = new CompoundTag(); file.put("data", payload);
@@ -93,7 +80,7 @@ public final class NamespaceMigrationRegression {
         } finally {
             try (var paths = Files.walk(root)) { for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) Files.delete(path); }
         }
-        System.out.println("Namespace migration passed: canonical saves, block/item codecs, config backup/conflicts and SavedData UUID preservation.");
+        System.out.println("Namespace migration passed: canonical saves, block/item codecs and SavedData UUID preservation.");
     }
     static void require(boolean value, String reason) { if (!value) throw new AssertionError(reason); }
 }
