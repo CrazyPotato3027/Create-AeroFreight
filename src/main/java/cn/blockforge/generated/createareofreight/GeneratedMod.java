@@ -1388,9 +1388,6 @@ public final class GeneratedMod {
         // 先处理并行结构生成线程投递的登记，再执行每秒一次的订单维护。
         StationServices.registrations().drain(level);
         StationServices.data().playerStations(level).tickPlatformIntegrity(level);
-        if (level.getGameTime() % 200L == 0L) {
-            DispatchStationBlock.cleanupExpiredAcceptedOrders(level);
-        }
         CargoIndexService.tick(level);
         StationServices.data().playerStations(level).tick(level);
         RouteStationData.get(level).tick(level);

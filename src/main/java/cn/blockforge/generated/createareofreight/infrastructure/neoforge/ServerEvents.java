@@ -40,7 +40,9 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.common.util.TriState;
 
 import java.util.HashMap;
@@ -70,6 +72,13 @@ public final class ServerEvents {
         });
         gameBus.addListener(ServerEvents::onRegisterCommands);
         gameBus.addListener(ServerEvents::onServerTick);
+        gameBus.addListener((LevelEvent.Load event) -> {
+            if (event.getLevel() instanceof ServerLevel level) CargoIndexService.observeCargoRemovals(level);
+        });
+        // Some loaders can initialize the container after the level-load event.
+        gameBus.addListener((LevelTickEvent.Pre event) -> {
+            if (event.getLevel() instanceof ServerLevel level) CargoIndexService.observeCargoRemovals(level);
+        });
         gameBus.addListener(ServerEvents::onPlayerLoggedIn);
         gameBus.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent event) ->
                 cn.blockforge.generated.createareofreight.infrastructure.config.RewardPresetFileConfig.start(event.getServer()));

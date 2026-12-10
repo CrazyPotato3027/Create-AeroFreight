@@ -48,7 +48,7 @@ public final class RuntimeOptimizationRegression {
         require(cargoData.contains("pendingDeletionUuids")
                         && cargoData.contains("pendingDeletionRecords()")
                         && cargoService.contains("index.pendingDeletionRecords()")
-                        && cargoService.contains("LOADED_CARGOS"),
+                        && cargoService.contains("events.pendingVoidRemovals"),
                 "cargo maintenance must use runtime secondary indexes");
         require(cargoService.contains("onSubLevelRemoving")
                         && cargoService.contains("ReconcileStamp"),

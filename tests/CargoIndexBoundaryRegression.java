@@ -20,7 +20,7 @@ public final class CargoIndexBoundaryRegression {
         String mixin = read(root, "src/main/java/cn/blockforge/generated/createareofreight/mixin/sable/SubLevelHoldingChunkMapMixin.java");
         String cargoDataMixin = read(root, "src/main/java/cn/blockforge/generated/createareofreight/mixin/sable/ServerSubLevelCargoDataMixin.java");
         String betterTpsMixin = read(root, "src/main/java/cn/blockforge/generated/createareofreight/mixin/sable/BetterTpsHoldingPromoterMixin.java");
-        String unloadMixin = read(root, "src/main/java/cn/blockforge/generated/createareofreight/mixin/sable/SubLevelUnloadMixin.java");
+        String mixinConfig = read(root, "src/main/resources/create_aerofreight.mixins.json");
         String index = read(root, "src/main/java/cn/blockforge/generated/createareofreight/CargoIndexSavedData.java");
         String manifest = read(root, "src/main/java/cn/blockforge/generated/createareofreight/item/FreightManifestMenu.java");
         String lifecycle = read(root, "src/main/java/cn/blockforge/generated/createareofreight/infrastructure/neoforge/FreightLifecycleEvents.java");
@@ -75,7 +75,7 @@ public final class CargoIndexBoundaryRegression {
                         && count(service, "index.remove(") == 1
                         && lifecycle.contains("public static void clearDeletionNotification(MinecraftServer server, UUID cargoId)"),
                 "货物索引删除必须统一释放删除事件去重集合中的 UUID");
-        String voidRemoval = method(service, "private static void removeCargoBelowVoid");
+        String voidRemoval = method(service, "private static void finishObservedVoidRemovals");
         String indexEntryDeletion = method(service, "public static boolean deleteIndexEntry");
         require(voidRemoval.indexOf("postCargoDeleted") < voidRemoval.indexOf("removeIndexRecord")
                         && indexEntryDeletion.indexOf("postCargoDeleted") < indexEntryDeletion.indexOf("removeIndexRecord"),
@@ -102,9 +102,11 @@ public final class CargoIndexBoundaryRegression {
                         && betterTpsMixin.contains("restoreQuarantined(holdingMap, holding)")
                         && mixin.contains("BetterTpsHoldingStorage.isActive(holdingMap)"),
                 "事务引擎应在任何组成员解码之前单独拦截待删货物，并保留无法确认删除的数据");
-        require(unloadMixin.contains("CargoIndexService.onSubLevelRemoving(cargo, reason)")
+        require(service.contains("new SubLevelObserver()")
+                        && service.contains("onSubLevelRemoved(SubLevel subLevel, SubLevelRemovalReason reason)")
                         && service.contains("reason == SubLevelRemovalReason.UNLOADED")
-                        && service.contains("recordUnloadPosition(cargo)"),
+                        && service.contains("recordUnloadPosition(cargo)")
+                        && !mixinConfig.contains("SubLevelUnloadMixin"),
                 "最后位置只能在 Sable 的 UNLOADED 移除边界记录一次");
         require(index.contains("UnloadPosition")
                         && index.contains("recordUnloadPosition(UUID uuid, BlockPos position)")
@@ -123,10 +125,17 @@ public final class CargoIndexBoundaryRegression {
                         && commands.contains("positionDisplay(record.unloadPosition())")
                         && commands.contains("valueOrDash(cargo.record().orderId())"),
                 "管理员索引指令必须显示订单号和最近卸载位置");
-        require(service.contains("public static final double VOID_DELETE_Y = -200.0D")
-                        && service.contains("removeCargoBelowVoid(level, container, index)")
-                        && service.contains("container.removeSubLevel(cargo, SubLevelRemovalReason.REMOVED)"),
-                "索引内已加载货物低于 Y=-200 时必须在服务器 tick 收尾阶段删除");
+        String observed = method(service, "public static void onSubLevelRemoving");
+        require(service.contains("container.addObserver(CARGO_OBSERVER)")
+                        && commands.contains("CargoIndexService.observeCargoRemovals(level)")
+                        && observed.contains("reason != SubLevelRemovalReason.REMOVED || !cargo.isRemoved() || !marked")
+                        && observed.contains("bounds.minY() < SableConfig.SUB_LEVEL_REMOVE_MIN.getAsDouble()")
+                        && observed.contains("events.pendingVoidRemovals.add(uuid)")
+                        && voidRemoval.contains("container.getSubLevel(uuid) != null")
+                        && !voidRemoval.contains("container.removeSubLevel")
+                        && !service.contains("removeCargoBelowVoid")
+                        && !service.contains("VOID_DELETE_Y"),
+                "Void loss must follow Sable's height limit and confirmed observer notifications without scanning active cargo");
         require(service.contains("VoidLostOrderReferences") || index.contains("VoidLostOrderReferences"),
                 "离线玩家的虚空丢失原因必须持久保存到下次登录");
         require(removal.contains("message.create_aerofreight.cargo_fell_into_void")

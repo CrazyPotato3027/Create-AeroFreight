@@ -36,6 +36,9 @@ public final class CargoIndexSavedData extends SavedData {
     // Index by acceptance time so changing the configured lifetime needs no rebuild.
     private final StationOrderSchedule<UUID> expirationOrder = new StationOrderSchedule<>();
     private final Map<UUID, CargoRecord> records = new LinkedHashMap<>();
+    // Derived indexes: rebuilt during NBT load, never persisted separately.
+    private final Map<UUID, Set<UUID>> cargosByOwner = new LinkedHashMap<>();
+    private final Set<UUID> respawnProtectedUuids = new LinkedHashSet<>();
     /** 仅包含仍允许自动处理的待删除 UUID，暂停项保留隔离但不再参与定时扫描。 */
     private final Set<UUID> pendingDeletionUuids = new LinkedHashSet<>();
     /** Includes the initial failed attempt; persisted independently for hidden deletion tombstones too. */
@@ -62,6 +65,7 @@ public final class CargoIndexSavedData extends SavedData {
             CargoRecord record = CargoRecord.load(entries.getCompound(i));
             if (record != null) {
                 data.records.put(record.uuid(), record);
+                data.trackProtection(record);
                 if (record.pendingDeletion()) data.pendingDeletionUuids.add(record.uuid());
             }
         }
@@ -213,6 +217,7 @@ public final class CargoIndexSavedData extends SavedData {
                 current == null ? 0L : current.respawnGraceUntil());
         if (!next.equals(current)) {
             records.put(uuid, next);
+            trackProtection(next);
             trackExpiration(next);
             if (next.pendingDeletion() && !isDeletionRetryPaused(uuid)) pendingDeletionUuids.add(uuid);
             else pendingDeletionUuids.remove(uuid);
@@ -268,7 +273,9 @@ public final class CargoIndexSavedData extends SavedData {
     public void markRespawnGrace(UUID uuid, long expiresAt) {
         CargoRecord current = records.get(uuid);
         if (current == null || current.respawnGraceUntil() == expiresAt) return;
-        records.put(uuid, current.withRespawnGraceUntil(Math.max(0L, expiresAt)));
+        CargoRecord updated = current.withRespawnGraceUntil(Math.max(0L, expiresAt));
+        records.put(uuid, updated);
+        trackProtection(updated);
         setDirty();
     }
 
@@ -282,11 +289,37 @@ public final class CargoIndexSavedData extends SavedData {
     }
     public void remove(UUID uuid) {
         expirationOrder.cancel(uuid);
-        boolean changed = records.remove(uuid) != null;
+        CargoRecord removed = records.remove(uuid);
+        boolean changed = removed != null;
+        respawnProtectedUuids.remove(uuid);
+        if (removed != null && removed.owner() != null) {
+            Set<UUID> owned = cargosByOwner.get(removed.owner());
+            if (owned != null) {
+                owned.remove(uuid);
+                if (owned.isEmpty()) cargosByOwner.remove(removed.owner());
+            }
+        }
         pendingDeletionUuids.remove(uuid);
         changed |= linkedOrderCargos.remove(uuid);
         if (!isDeletionTombstone(uuid)) changed |= deletionFailures.remove(uuid) != null;
         if (changed) setDirty();
+    }
+
+    private void trackProtection(CargoRecord record) {
+        if (record.owner() != null) {
+            cargosByOwner.computeIfAbsent(record.owner(), key -> new LinkedHashSet<>()).add(record.uuid());
+        }
+        if (record.respawnGraceUntil() > 0L) respawnProtectedUuids.add(record.uuid());
+        else respawnProtectedUuids.remove(record.uuid());
+    }
+
+    public List<UUID> ownedCargoUuids(UUID owner) {
+        Set<UUID> owned = cargosByOwner.get(owner);
+        return owned == null ? List.of() : List.copyOf(owned);
+    }
+
+    public List<UUID> protectedCargoUuids() {
+        return List.copyOf(respawnProtectedUuids);
     }
 
     public List<CargoRecord> records() {

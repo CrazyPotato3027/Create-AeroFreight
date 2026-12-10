@@ -8,8 +8,10 @@ import cn.blockforge.generated.createareofreight.api.event.OrderCancellationReas
 import cn.blockforge.generated.createareofreight.infrastructure.neoforge.FreightLifecycleEvents;
 import com.mojang.serialization.Codec;
 import com.mojang.logging.LogUtils;
+import dev.ryanhcode.sable.SableConfig;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.api.sublevel.SubLevelObserver;
 import dev.ryanhcode.sable.api.sublevel.ticket.SubLevelLoadingTicketType;
 import dev.ryanhcode.sable.companion.math.BoundingBox3dc;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
@@ -50,8 +52,6 @@ public final class CargoIndexService {
     public static final String CARGO_TYPE = "GeneratedModCargoType";
     public static final String ORDER_OWNER = "GeneratedModOrderOwner";
     public static final String ACCEPTED_AT = "GeneratedModAcceptedAt";
-    /** 以货物全局包围盒中心为准；低于此高度后立即删除物理货物及订单。 */
-    public static final double VOID_DELETE_Y = -200.0D;
     private static final int EXPIRATION_BUDGET = 64;
     /** 玩家停留在死亡界面时，每十秒为已加载货物续签一次保护票据。 */
     public static final long DEATH_PROTECTION_RECHECK_TICKS = 200L;
@@ -63,8 +63,16 @@ public final class CargoIndexService {
     private static final SubLevelLoadingTicketType<Long> LEGACY_RESPAWN_GRACE_TICKET =
             SubLevelLoadingTicketType.create(ResourceLocation.fromNamespaceAndPath("create_areofreight", "cargo_respawn_grace"), Codec.LONG);
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Map<ServerLevel, LoadedCargoState> LOADED_CARGOS =
+    private static final Map<ServerLevel, CargoEventQueue> CARGO_EVENTS =
             Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Set<ServerSubLevelContainer> OBSERVED_CONTAINERS =
+            Collections.newSetFromMap(new WeakHashMap<>());
+    private static final SubLevelObserver CARGO_OBSERVER = new SubLevelObserver() {
+        @Override
+        public void onSubLevelRemoved(SubLevel subLevel, SubLevelRemovalReason reason) {
+            if (subLevel instanceof ServerSubLevel cargo) onSubLevelRemoving(cargo, reason);
+        }
+    };
     private static final Map<MinecraftServer, Map<UUID, ReconcileStamp>> RECONCILE_STAMPS =
             Collections.synchronizedMap(new WeakHashMap<>());
 
@@ -77,12 +85,23 @@ public final class CargoIndexService {
     public static void register(ServerSubLevel cargo) {
         if (cargo == null || cargo.isRemoved()) return;
         CompoundTag userData = ensureMarker(cargo);
+        registerIndexSnapshot(cargo, userData);
+    }
+
+    private static void registerIndexSnapshot(ServerSubLevel cargo, CompoundTag userData) {
         UUID owner = userData.hasUUID(ORDER_OWNER) ? userData.getUUID(ORDER_OWNER) : null;
         CargoIndexSavedData.get(cargo.getLevel()).register(cargo.getUniqueId(), userData.getString(ORDER_ID),
-                userData.getString(CARGO_TYPE), owner,
-                userData.getLong(ACCEPTED_AT));
-        loadedState(cargo.getLevel()).ids.add(cargo.getUniqueId());
+                userData.getString(CARGO_TYPE), owner, userData.getLong(ACCEPTED_AT));
         invalidateReconcileStamp(cargo.getLevel().getServer(), owner);
+    }
+
+    /** Register at world startup, before Sable's ordinary sub-level tick; safe to call again. */
+    public static void observeCargoRemovals(ServerLevel level) {
+        ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
+        if (container == null) return;
+        synchronized (OBSERVED_CONTAINERS) {
+            if (OBSERVED_CONTAINERS.add(container)) container.addObserver(CARGO_OBSERVER);
+        }
     }
 
     /** 元数据在接单流程中分步写入，每次写入后同步索引快照。 */
@@ -103,7 +122,7 @@ public final class CargoIndexService {
 
     /** Both Sable decoders apply user data after allocation. Defer until any group rollback has completed. */
     public static void queueIndexRestore(ServerSubLevel cargo) {
-        if (!cargo.isRemoved() && isMarkedCargo(cargo)) loadedState(cargo.getLevel()).pendingRestores.add(cargo.getUniqueId());
+        if (!cargo.isRemoved() && isMarkedCargo(cargo)) eventState(cargo.getLevel()).pendingRestores.add(cargo.getUniqueId());
     }
 
     public static void markForDeletion(ServerLevel level, UUID uuid) {
@@ -195,20 +214,31 @@ public final class CargoIndexService {
 
     /** 每十秒仅按货物 UUID 索引推进待删除项，不遍历 Sable 的物理子世界列表。 */
     public static void tick(ServerLevel level) {
+        boolean expirationDue = level.getGameTime() % 200L == 0L;
         ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
-        if (container == null) return;
+        if (container == null) {
+            if (expirationDue) DispatchStationBlock.cleanupExpiredAcceptedOrders(level);
+            return;
+        }
         CargoIndexSavedData index = CargoIndexSavedData.get(level);
-        var pendingRestores = loadedState(level).pendingRestores;
+        CargoEventQueue events = eventState(level);
+        var pendingRestores = events.pendingRestores;
         for (UUID uuid : pendingRestores) {
             if (container.getSubLevel(uuid) instanceof ServerSubLevel cargo) restoreIndexAfterHoldingLoad(cargo);
         }
         pendingRestores.clear();
-        removeCargoBelowVoid(level, container, index);
+        finishObservedVoidRemovals(level, container, index, events);
+        if (!events.respawnTicketsRecovered) {
+            recoverRespawnTickets(container, index);
+            events.respawnTicketsRecovered = true;
+        }
         // 死亡保护票据每秒维护一次；待删除隔离仍保持每十秒处理，避免扩大常规清理开销。
         if (level.getGameTime() % 20L == 0L) {
             releaseExpiredRespawnTickets(level, container, index);
         }
-        if (level.getGameTime() % 200L != 0L) return;
+        if (!expirationDue) return;
+        // Honor a confirmed native void loss before the regular expiration pass.
+        DispatchStationBlock.cleanupExpiredAcceptedOrders(level);
         var holdingMap = container.getHoldingChunkMap();
         if (holdingMap instanceof HoldingDeletionAccess retries) retries.createAeroFreight$retryDeletions(level.getGameTime());
         for (CargoIndexSavedData.CargoRecord record : index.pendingDeletionRecords()) {
@@ -268,16 +298,12 @@ public final class CargoIndexService {
             if (container == null) continue;
             long expiresAt = level.getGameTime() + DEATH_PROTECTION_RECHECK_TICKS;
             CargoIndexSavedData index = CargoIndexSavedData.get(level);
-            for (CargoIndexSavedData.CargoRecord record : index.records()) {
-                if (record.pendingDeletion() || !owner.equals(record.owner())) continue;
+            for (UUID uuid : index.ownedCargoUuids(owner)) {
+                CargoIndexSavedData.CargoRecord record = index.record(uuid);
+                if (record == null || record.pendingDeletion()) continue;
                 var subLevel = container.getSubLevel(record.uuid());
                 if (subLevel instanceof ServerSubLevel cargo && !cargo.isRemoved()) {
-                    if (record.respawnGraceUntil() > 0L) {
-                        container.removeForceLoadTicket(cargo, RESPAWN_GRACE_TICKET,
-                                record.respawnGraceUntil());
-                    }
-                    container.addForceLoadTicket(cargo, RESPAWN_GRACE_TICKET, expiresAt);
-                    index.markRespawnGrace(record.uuid(), expiresAt);
+                    replaceRespawnTicket(container, index, cargo, expiresAt);
                 }
             }
         }
@@ -295,66 +321,88 @@ public final class CargoIndexService {
             if (container == null) continue;
             long releaseAt = level.getGameTime() + safeDelay;
             CargoIndexSavedData index = CargoIndexSavedData.get(level);
-            for (CargoIndexSavedData.CargoRecord record : index.records()) {
-                if (record.respawnGraceUntil() <= 0L || !owner.equals(record.owner())) continue;
+            for (UUID uuid : index.ownedCargoUuids(owner)) {
+                CargoIndexSavedData.CargoRecord record = index.record(uuid);
+                if (record == null || record.respawnGraceUntil() <= 0L) continue;
                 var subLevel = container.getSubLevel(record.uuid());
                 if (!(subLevel instanceof ServerSubLevel cargo) || cargo.isRemoved()) continue;
-                container.removeForceLoadTicket(cargo, RESPAWN_GRACE_TICKET, record.respawnGraceUntil());
-                container.addForceLoadTicket(cargo, RESPAWN_GRACE_TICKET, releaseAt);
-                index.markRespawnGrace(record.uuid(), releaseAt);
+                replaceRespawnTicket(container, index, cargo, releaseAt);
             }
         }
     }
 
-    /**
-     * 到期时间保存在本模组索引中。玩家仍在线且处于死亡状态时续签票据；重生或退出后到期释放。
-     * 这样死亡界面的停留时间不再受固定十秒限制，同时避免调用 Sable 2.0.3 的 getKey/getType
-     * 或 2.0.5 的 key/type。
-     * 旧测试版本遗留的票据仅通过反射迁移一次，防止存档里留下永久强制加载票据。
-     */
+    /** Only indexed protected cargos are checked; ordinary cargos never enter the maintenance loop. */
     private static void releaseExpiredRespawnTickets(ServerLevel level, ServerSubLevelContainer container,
                                                       CargoIndexSavedData index) {
         long gameTime = level.getGameTime();
-        for (CargoIndexSavedData.CargoRecord record : index.records()) {
-            var subLevel = container.getSubLevel(record.uuid());
+        for (UUID uuid : index.protectedCargoUuids()) {
+            CargoIndexSavedData.CargoRecord record = index.record(uuid);
+            if (record == null || gameTime < record.respawnGraceUntil()) continue;
+            var subLevel = container.getSubLevel(uuid);
             if (!(subLevel instanceof ServerSubLevel cargo) || cargo.isRemoved()) continue;
-            long expiry = record.respawnGraceUntil();
-            if (expiry > 0L) {
-                if (gameTime >= expiry) {
-                    container.removeForceLoadTicket(cargo, RESPAWN_GRACE_TICKET, expiry);
-            container.removeForceLoadTicket(cargo, LEGACY_RESPAWN_GRACE_TICKET, expiry);
-                    ServerPlayer owner = record.owner() == null ? null
-                            : level.getServer().getPlayerList().getPlayer(record.owner());
-                    if (owner != null && owner.isDeadOrDying()) {
-                        long renewedUntil = gameTime + DEATH_PROTECTION_RECHECK_TICKS;
-                        container.addForceLoadTicket(cargo, RESPAWN_GRACE_TICKET, renewedUntil);
-                        index.markRespawnGrace(record.uuid(), renewedUntil);
-                    } else {
-                        index.clearRespawnGrace(record.uuid());
-                    }
-                }
-                continue;
+            ServerPlayer owner = record.owner() == null ? null
+                    : level.getServer().getPlayerList().getPlayer(record.owner());
+            if (!record.pendingDeletion() && owner != null && owner.isDeadOrDying()) {
+                replaceRespawnTicket(container, index, cargo, gameTime + DEATH_PROTECTION_RECHECK_TICKS);
+            } else {
+                releaseRespawnTickets(container, index, cargo);
             }
-            removeExpiredLegacyRespawnTickets(container, cargo, gameTime);
         }
     }
 
-    /** 清理上一测试版在崩溃前写入的票据；反射兼容 Sable 2.0.3 和 2.0.5 两套访问器。 */
-    private static void removeExpiredLegacyRespawnTickets(ServerSubLevelContainer container, ServerSubLevel cargo,
-                                                           long gameTime) {
+    /** Reconcile older saved tickets once per level, including pre-index legacy keys. */
+    private static void recoverRespawnTickets(ServerSubLevelContainer container, CargoIndexSavedData index) {
+        // Snapshot keys because the public removal API mutates this map.
+        for (UUID uuid : List.copyOf(container.getAllTickets().keySet())) {
+            var subLevel = container.getSubLevel(uuid);
+            if (!(subLevel instanceof ServerSubLevel cargo)) continue;
+            List<Long> keys = respawnTicketKeys(container, cargo);
+            if (keys.isEmpty()) continue;
+            CargoIndexSavedData.CargoRecord record = index.record(uuid);
+            if (record == null || record.pendingDeletion() || cargo.isRemoved()) {
+                releaseRespawnTickets(container, index, cargo);
+            } else {
+                long expiry = record.respawnGraceUntil();
+                if (expiry <= 0L) expiry = Collections.min(keys);
+                replaceRespawnTicket(container, index, cargo, expiry);
+            }
+        }
+        // Saved metadata without a matching native ticket must not create new force loads after restart.
+        for (UUID uuid : index.protectedCargoUuids()) {
+            if (container.getSubLevel(uuid) instanceof ServerSubLevel cargo
+                    && respawnTicketKeys(container, cargo).isEmpty()) index.clearRespawnGrace(uuid);
+            else if (!container.getAllTickets().containsKey(uuid)) index.clearRespawnGrace(uuid);
+        }
+    }
+
+    private static List<Long> respawnTicketKeys(ServerSubLevelContainer container, ServerSubLevel cargo) {
         var ticketInfo = container.getAllTickets().get(cargo.getUniqueId());
-        if (ticketInfo == null) return;
-        List<Long> expired = new ArrayList<>();
+        if (ticketInfo == null) return List.of();
+        Set<Long> keys = new LinkedHashSet<>();
         for (Object ticket : ticketInfo.tickets()) {
             Object type = invokeTicketAccessor(ticket, "type", "getType");
             if (!RESPAWN_GRACE_TICKET.equals(type) && !LEGACY_RESPAWN_GRACE_TICKET.equals(type)) continue;
             Object key = invokeTicketAccessor(ticket, "key", "getKey");
-            if (key instanceof Long expiry && gameTime >= expiry) expired.add(expiry);
+            if (key instanceof Long expiry) keys.add(expiry);
         }
-        for (Long expiry : expired) {
-            container.removeForceLoadTicket(cargo, RESPAWN_GRACE_TICKET, expiry);
-            container.removeForceLoadTicket(cargo, LEGACY_RESPAWN_GRACE_TICKET, expiry);
+        return List.copyOf(keys);
+    }
+
+    private static void releaseRespawnTickets(ServerSubLevelContainer container, CargoIndexSavedData index,
+                                              ServerSubLevel cargo) {
+        // Use the body provided by the removal observer even if Sable has marked it removed.
+        for (long key : respawnTicketKeys(container, cargo)) {
+            container.removeForceLoadTicket(cargo, RESPAWN_GRACE_TICKET, key);
+            container.removeForceLoadTicket(cargo, LEGACY_RESPAWN_GRACE_TICKET, key);
         }
+        index.clearRespawnGrace(cargo.getUniqueId());
+    }
+
+    private static void replaceRespawnTicket(ServerSubLevelContainer container, CargoIndexSavedData index,
+                                             ServerSubLevel cargo, long expiresAt) {
+        releaseRespawnTickets(container, index, cargo);
+        container.addForceLoadTicket(cargo, RESPAWN_GRACE_TICKET, expiresAt);
+        index.markRespawnGrace(cargo.getUniqueId(), expiresAt);
     }
 
     private static Object invokeTicketAccessor(Object ticket, String recordAccessor, String legacyAccessor) {
@@ -373,43 +421,25 @@ public final class CargoIndexService {
      * 每个服务器 tick 只按本模组 UUID 索引检查已加载货物，不遍历其它 Sable 结构。
      * 删除发生在服务器 tick 收尾阶段，避免在 Sable 自己的物理迭代中修改容器。
      */
-    private static void removeCargoBelowVoid(ServerLevel level, ServerSubLevelContainer container,
-                                             CargoIndexSavedData index) {
-        LoadedCargoState loaded = loadedState(level);
-        if (!loaded.initialized) {
-            for (CargoIndexSavedData.CargoRecord record : index.records()) {
-                var subLevel = container.getSubLevel(record.uuid());
-                if (subLevel instanceof ServerSubLevel cargo && !cargo.isRemoved()) loaded.ids.add(record.uuid());
-            }
-            loaded.initialized = true;
-        }
-        for (UUID uuid : List.copyOf(loaded.ids)) {
+    /** The observer runs before Sable detaches the body. Finish only confirmed removals on the server tick. */
+    private static void finishObservedVoidRemovals(ServerLevel level, ServerSubLevelContainer container,
+                                                   CargoIndexSavedData index, CargoEventQueue events) {
+        if (events.pendingVoidRemovals.isEmpty()) return;
+        var removals = List.copyOf(events.pendingVoidRemovals);
+        events.pendingVoidRemovals.clear();
+        for (UUID uuid : removals) {
+            if (container.getSubLevel(uuid) != null) continue;
             CargoIndexSavedData.CargoRecord record = index.record(uuid);
-            if (record == null) {
-                loaded.ids.remove(uuid);
-                continue;
-            }
-            if (record.pendingDeletion()) continue;
-            var subLevel = container.getSubLevel(uuid);
-            if (!(subLevel instanceof ServerSubLevel cargo) || cargo.isRemoved()) {
-                loaded.ids.remove(uuid);
-                continue;
-            }
-            BlockPos position = cargoCenter(cargo);
-            if (position == null || position.getY() >= VOID_DELETE_Y) continue;
+            if (record == null || record.pendingDeletion()) continue;
 
             if (record.owner() != null) index.markVoidLostOrderReference(uuid);
-            container.removeSubLevel(cargo, SubLevelRemovalReason.REMOVED);
-            FreightLifecycleEvents.postCargoDeleted(
-                    level, record, null, CargoDeletionReason.FELL_OUT_OF_WORLD);
+            FreightLifecycleEvents.postCargoDeleted(level, record, null, CargoDeletionReason.FELL_OUT_OF_WORLD);
             removeIndexRecord(level, index, uuid);
 
             if (record.owner() == null) continue;
             ServerPlayer owner = level.getServer().getPlayerList().getPlayer(record.owner());
             if (owner != null && owner.level() instanceof ServerLevel ownerLevel) {
-                // activeOrders 会移除失效订单、路径点并发送红色虚空提示。
                 DispatchStationBlock.activeOrders(ownerLevel, owner);
-                // 若玩家存档中已没有该订单，不保留无用的通知凭据。
                 index.clearVoidLostOrderReference(uuid);
             }
         }
@@ -429,17 +459,35 @@ public final class CargoIndexService {
     /** Sable 移除回调的统一边界：卸载时记位置，任何移除原因都同步运行时已加载索引。 */
     public static void onSubLevelRemoving(ServerSubLevel cargo, SubLevelRemovalReason reason) {
         if (cargo == null) return;
-        CargoIndexSavedData index = CargoIndexSavedData.get(cargo.getLevel());
-        if (!index.contains(cargo.getUniqueId()) && !isMarkedCargo(cargo)) return;
-        if (reason == SubLevelRemovalReason.UNLOADED) recordUnloadPosition(cargo);
-        LoadedCargoState loaded = loadedState(cargo.getLevel());
-        loaded.ids.remove(cargo.getUniqueId());
-        loaded.pendingRestores.remove(cargo.getUniqueId());
+        ServerLevel level = cargo.getLevel();
+        UUID uuid = cargo.getUniqueId();
+        CargoIndexSavedData index = CargoIndexSavedData.get(level);
+        if (reason == SubLevelRemovalReason.REMOVED) {
+            ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
+            if (container != null) releaseRespawnTickets(container, index, cargo);
+        }
+        boolean marked = isMarkedCargo(cargo);
+        if (!index.contains(uuid) && !marked) return;
+
+        CargoEventQueue events = eventState(level);
+        events.pendingRestores.remove(uuid);
+        if (reason == SubLevelRemovalReason.UNLOADED) {
+            recordUnloadPosition(cargo);
+            return;
+        }
+        // Sable exposes only REMOVED/UNLOADED. Its height-limit path marks the body before removal.
+        if (reason != SubLevelRemovalReason.REMOVED || !cargo.isRemoved() || !marked
+                || index.isPendingDeletion(uuid) || index.isDeletionTombstone(uuid)) return;
+        BoundingBox3dc bounds = cargo.boundingBox();
+        if (bounds == null || !(bounds.minY() < SableConfig.SUB_LEVEL_REMOVE_MIN.getAsDouble())) return;
+        // A decoder can mark the body before the deferred index restoration runs.
+        if (!index.contains(uuid)) registerIndexSnapshot(cargo, cargo.getUserDataTag());
+        events.pendingVoidRemovals.add(uuid);
     }
 
-    private static LoadedCargoState loadedState(ServerLevel level) {
-        synchronized (LOADED_CARGOS) {
-            return LOADED_CARGOS.computeIfAbsent(level, ignored -> new LoadedCargoState());
+    private static CargoEventQueue eventState(ServerLevel level) {
+        synchronized (CARGO_EVENTS) {
+            return CARGO_EVENTS.computeIfAbsent(level, ignored -> new CargoEventQueue());
         }
     }
 
@@ -451,10 +499,10 @@ public final class CargoIndexService {
         }
     }
 
-    private static final class LoadedCargoState {
-        private final Set<UUID> ids = new LinkedHashSet<>();
+    private static final class CargoEventQueue {
+        boolean respawnTicketsRecovered;
         private final Set<UUID> pendingRestores = new LinkedHashSet<>();
-        private boolean initialized;
+        private final Set<UUID> pendingVoidRemovals = new LinkedHashSet<>();
     }
 
     private record ReconcileStamp(long tick, List<UUID> cargoUuids) {}
@@ -978,6 +1026,10 @@ public final class CargoIndexService {
 
     /** 删除活动索引与货物删除事件的去重凭据必须发生在同一个生命周期边界。 */
     private static void removeIndexRecord(ServerLevel level, CargoIndexSavedData index, UUID uuid) {
+        ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
+        if (container != null && container.getSubLevel(uuid) instanceof ServerSubLevel cargo) {
+            releaseRespawnTickets(container, index, cargo);
+        }
         index.remove(uuid);
         FreightLifecycleEvents.clearDeletionNotification(level.getServer(), uuid);
     }

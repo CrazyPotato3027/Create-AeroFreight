@@ -29,9 +29,9 @@ public final class PlayerDeathOrderRegression {
                         && cargoIndex.contains("DEATH_PROTECTION_RECHECK_TICKS = 200L")
                         && cargoIndex.contains("RESPAWN_TRACKING_SETTLE_TICKS = 40L")
                         && cargoIndex.contains("container.addForceLoadTicket(cargo, RESPAWN_GRACE_TICKET, expiresAt)")
-                        && cargoIndex.contains("container.removeForceLoadTicket(cargo, RESPAWN_GRACE_TICKET, expiry)")
+                        && cargoIndex.contains("container.removeForceLoadTicket(cargo, RESPAWN_GRACE_TICKET, key)")
                         && cargoIndex.contains("owner != null && owner.isDeadOrDying()")
-                        && cargoIndex.contains("long renewedUntil = gameTime + DEATH_PROTECTION_RECHECK_TICKS")
+                        && cargoIndex.contains("replaceRespawnTicket(container, index, cargo, gameTime + DEATH_PROTECTION_RECHECK_TICKS)")
                         && cargoData.contains("long respawnGraceUntil")
                         && cargoData.contains("tag.putLong(\"RespawnGraceUntil\", respawnGraceUntil)"),
                 "死亡前必须保留已加载货物，停留在死亡界面时续期，并在生命周期结束后释放票据");
@@ -46,11 +46,23 @@ public final class PlayerDeathOrderRegression {
                         && !cargoIndex.contains("ticket.getType()")
                         && cargoIndex.contains("invokeTicketAccessor(ticket, \"key\", \"getKey\")"),
                 "票据维护不得直接链接 Sable 2.0.3/2.0.5 已变化的访问器");
-        require(cargoIndex.contains("record.pendingDeletion() || !owner.equals(record.owner())")
+        require(cargoIndex.contains("index.ownedCargoUuids(owner)")
                         && cargoIndex.contains("container.getSubLevel(record.uuid())")
                         && !method(cargoIndex, "public static void retainOwnerCargosDuringRespawn")
                         .contains("getHoldingSubLevel"),
                 "重生保护只能按货物索引选择当前玩家的已加载货物");
+        String maintenance = method(cargoIndex, "private static void releaseExpiredRespawnTickets");
+        require(maintenance.contains("index.protectedCargoUuids()")
+                        && !maintenance.contains("index.records()")
+                        && cargoData.contains("data.trackProtection(record)")
+                        && cargoData.contains("respawnProtectedUuids.remove(uuid)")
+                        && cargoData.contains("cargosByOwner"),
+                "保护票据维护必须只检查保护索引，死亡时仅查询该玩家的货物，并在旧存档读取和移除时同步索引");
+        String observer = method(cargoIndex, "public static void onSubLevelRemoving");
+        require(observer.contains("reason == SubLevelRemovalReason.REMOVED")
+                        && observer.contains("releaseRespawnTickets(container, index, cargo)")
+                        && observer.indexOf("releaseRespawnTickets") < observer.indexOf("!cargo.isRemoved()"),
+                "永久移除时必须在 Sable 脱离结构前清除保护票据，包括已标记 removed 的结构");
         String copyMethod = method(orders, "public static void copyActiveOrders");
         require(copyMethod.contains("source.getList(ACTIVE_ORDERS, Tag.TAG_COMPOUND).copy()"),
                 "订单列表必须深拷贝，避免新旧玩家实体共享可变 NBT");
