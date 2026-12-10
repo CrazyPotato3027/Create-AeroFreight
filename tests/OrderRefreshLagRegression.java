@@ -54,7 +54,7 @@ public final class OrderRefreshLagRegression {
                         && !stations.contains("PREDICTED_MATERIALIZATION_BUDGET_PER_TICK"),
                 "station backfill and its write budget must stay removed");
         int playerTick = players.indexOf("public boolean tick(ServerLevel level)");
-        int loadedGuard = players.indexOf("if (!level.hasChunkAt(record.position)) continue;", playerTick);
+        int loadedGuard = players.indexOf("if (!level.hasChunkAt(record.position))", playerTick);
         int coreRead = players.indexOf("level.getBlockState(record.position)", playerTick);
         require(playerTick >= 0 && loadedGuard > playerTick && coreRead > loadedGuard,
                 "player station maintenance must never read an unloaded station core");

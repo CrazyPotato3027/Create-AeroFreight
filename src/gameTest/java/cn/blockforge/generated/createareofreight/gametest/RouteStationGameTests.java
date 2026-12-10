@@ -105,6 +105,14 @@ public final class RouteStationGameTests {
         var routes = RouteStationData.get(level);
         int oldMin = FreightGameplayConfig.ROUTE_MIN_LEG_DISTANCE.get();
         var oldTemplates = FreightGameplayConfig.ROUTE_ORDERS.get();
+        Runnable cleanup = () -> {
+            FreightGameplayConfig.ROUTE_MIN_LEG_DISTANCE.set(oldMin);
+            FreightGameplayConfig.ROUTE_ORDERS.set(oldTemplates);
+            for (BlockPos pos : List.of(start, middle, end)) {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                level.setBlock(pos.south(2).below(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            }
+        };
         try {
             FreightGameplayConfig.ROUTE_MIN_LEG_DISTANCE.set(1);
             FreightGameplayConfig.ROUTE_ORDERS.set(List.of(
@@ -162,94 +170,96 @@ public final class RouteStationGameTests {
             helper.assertValueEqual(routes.saveRoute(routeOwner, start, def.id(), def.revision(), "Line",
                     List.of(start, middle, end), Set.of(UUID.randomUUID()), true), "editor_offline", "An offline editor was added");
             int cap = RouteStationData.limit();
-            for (int i = 0; i < cap; i++) routes.tick(level);
-            var outbound = routes.offers(level, def.id(), middle, 1);
-            var inbound = routes.offers(level, def.id(), middle, -1);
-            helper.assertTrue(outbound.size() == cap && outbound.stream().allMatch(order -> order.destination().equals(end)),
-                    "Initial outbound batch did not fill with subsequent stops");
-            helper.assertTrue(inbound.size() == cap && inbound.stream().allMatch(order -> order.destination().equals(start)),
-                    "Initial return batch did not fill with previous stops");
-            var orderNumbers = java.util.stream.Stream.concat(outbound.stream(), inbound.stream())
-                    .map(cn.blockforge.generated.createareofreight.StationWorldData.FreightOrder::id).toList();
-            helper.assertTrue(orderNumbers.stream().allMatch(id -> id.matches("RFR-[0-9]{4}"))
-                    && new java.util.HashSet<>(orderNumbers).size() == orderNumbers.size(),
-                    "Both directions must have distinct four-digit order numbers");
-            helper.assertTrue(routes.offers(level, def.id(), start, -1).isEmpty(), "Start produced a return offer");
-            helper.assertTrue(routes.offers(level, def.id(), end, 1).isEmpty(), "End produced an outbound offer");
-            var wildState = level.getBlockState(start);
-            var playerState = level.getBlockState(middle);
-            helper.assertFalse(new ItemStack(Items.IRON_PICKAXE).isCorrectToolForDrops(wildState),
-                    "The wild core was incorrectly marked as mineable for drops");
-            helper.assertFalse(new ItemStack(Items.STONE_PICKAXE).isCorrectToolForDrops(playerState),
-                    "Stone pickaxe incorrectly qualified for player core drops");
-            helper.assertTrue(new ItemStack(Items.IRON_PICKAXE).isCorrectToolForDrops(playerState),
-                    "Iron pickaxe did not qualify for player core drops");
-            routeOwner.setGameMode(GameType.CREATIVE);
-            var tool = new ItemStack(GeneratedMod.ORDER_REFRESH_DEBUG_TOOL.get());
-            routeOwner.setItemInHand(InteractionHand.MAIN_HAND, tool);
-            helper.assertTrue(tool.getItem().useOn(new UseOnContext(routeOwner, InteractionHand.MAIN_HAND,
-                    new BlockHitResult(Vec3.atCenterOf(middle), Direction.UP, middle, false))).consumesAction(),
-                    "Debug tool did not recognize the player dedicated core");
-            var refreshedOutbound = routes.offers(level, def.id(), middle, 1);
-            var refreshedInbound = routes.offers(level, def.id(), middle, -1);
-            helper.assertValueEqual(refreshedOutbound.size(), cap, "Outbound refresh exceeded the configured limit");
-            helper.assertValueEqual(refreshedInbound.size(), cap, "Return refresh exceeded the configured limit");
-            helper.assertFalse(outbound.contains(refreshedOutbound.getLast()), "Debug refresh missed outbound pool");
-            helper.assertFalse(inbound.contains(refreshedInbound.getLast()), "Debug refresh missed return pool");
-            int previousWildOffers = routes.offers(level, def.id(), start, 1).size();
-            var previousWildLast = routes.offers(level, def.id(), start, 1).getLast();
-            tool.getItem().useOn(new UseOnContext(routeOwner, InteractionHand.MAIN_HAND,
-                    new BlockHitResult(Vec3.atCenterOf(start), Direction.UP, start, false)));
-            helper.assertTrue(routes.offers(level, def.id(), start, 1).size() == previousWildOffers
-                    && !routes.offers(level, def.id(), start, 1).getLast().id().equals(previousWildLast.id()),
-                    "Debug refresh did not replace an offer at the wild endpoint");
-            helper.assertTrue(routes.offers(level, def.id(), start, -1).isEmpty(), "Debug refresh invented a return pool");
-            var order = refreshedOutbound.getLast();
-            helper.assertTrue(order.orderTemplateSource() == OrderTemplateSource.STATION_ROUTE && order.timeLimitTicks() == 1200,
-                    "Template source or deadline was lost");
-            var restored = cn.blockforge.generated.createareofreight.StationWorldData.FreightOrder.loadFromData(order.saveForData());
-            helper.assertTrue(order.routePath().equals(restored.routePath()) && restored.timeLimitTicks() == 1200,
-                    "Pending path or deadline did not persist");
-            int platformNumber = stations.platformsAt(middle).stream().filter(platform -> platform.groupId() > 0)
-                    .findFirst().orElseThrow().number();
-            helper.assertFalse(routes.accept(carrier, middle, def.id(), 1, order.id(), Integer.MAX_VALUE),
-                    "An unknown platform number was accepted");
-            helper.assertTrue(routes.accept(carrier, middle, def.id(), 1, order.id(), platformNumber),
-                    "Public carrier could not claim a dedicated order on a valid player platform");
-            var active = DispatchStationBlock.activeOrders(level, carrier).getFirst();
-            try {
-                helper.assertFalse(cn.blockforge.generated.createareofreight.block.PlayerDispatchStationBlock.acceptOrder(
-                        carrier, middle, order, () -> { throw new AssertionError("A duplicate offer was consumed"); }),
-                        "Carrier accepted a second order with the same number");
-                routes.tick(level);
-                helper.assertValueEqual(routes.offers(level, def.id(), middle, 1).size(), cap - 1,
-                        "A later vacancy was refilled before the ordinary timer");
-                var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), level.registryAccess());
+            // Let the ordinary server ticks consume one refill credit per due pool.
+            helper.runAfterDelay(cap + 5L, () -> {
                 try {
-                    active.write(buffer);
-                    var decoded = ActiveFreightOrder.read(buffer);
-                    helper.assertValueEqual(decoded.destinationName(), "专线配送站", "Wrong dedicated station name in manifest");
+                    var outbound = routes.offers(level, def.id(), middle, 1);
+                    var inbound = routes.offers(level, def.id(), middle, -1);
+                    helper.assertTrue(outbound.size() == cap && outbound.stream().allMatch(order -> order.destination().equals(end)),
+                            "Initial outbound batch did not fill with subsequent stops");
+                    helper.assertTrue(inbound.size() == cap && inbound.stream().allMatch(order -> order.destination().equals(start)),
+                            "Initial return batch did not fill with previous stops");
+                    var orderNumbers = java.util.stream.Stream.concat(outbound.stream(), inbound.stream())
+                            .map(cn.blockforge.generated.createareofreight.StationWorldData.FreightOrder::id).toList();
+                    helper.assertTrue(orderNumbers.stream().allMatch(id -> id.matches("RFR-[0-9]{4}"))
+                            && new java.util.HashSet<>(orderNumbers).size() == orderNumbers.size(),
+                            "Both directions must have distinct four-digit order numbers");
+                    helper.assertTrue(routes.offers(level, def.id(), start, -1).isEmpty(), "Start produced a return offer");
+                    helper.assertTrue(routes.offers(level, def.id(), end, 1).isEmpty(), "End produced an outbound offer");
+                    var wildState = level.getBlockState(start);
+                    var playerState = level.getBlockState(middle);
+                    helper.assertFalse(new ItemStack(Items.IRON_PICKAXE).isCorrectToolForDrops(wildState),
+                            "The wild core was incorrectly marked as mineable for drops");
+                    helper.assertFalse(new ItemStack(Items.STONE_PICKAXE).isCorrectToolForDrops(playerState),
+                            "Stone pickaxe incorrectly qualified for player core drops");
+                    helper.assertTrue(new ItemStack(Items.IRON_PICKAXE).isCorrectToolForDrops(playerState),
+                            "Iron pickaxe did not qualify for player core drops");
+                    routeOwner.setGameMode(GameType.CREATIVE);
+                    var tool = new ItemStack(GeneratedMod.ORDER_REFRESH_DEBUG_TOOL.get());
+                    routeOwner.setItemInHand(InteractionHand.MAIN_HAND, tool);
+                    helper.assertTrue(tool.getItem().useOn(new UseOnContext(routeOwner, InteractionHand.MAIN_HAND,
+                            new BlockHitResult(Vec3.atCenterOf(middle), Direction.UP, middle, false))).consumesAction(),
+                            "Debug tool did not recognize the player dedicated core");
+                    var refreshedOutbound = routes.offers(level, def.id(), middle, 1);
+                    var refreshedInbound = routes.offers(level, def.id(), middle, -1);
+                    helper.assertValueEqual(refreshedOutbound.size(), cap, "Outbound refresh exceeded the configured limit");
+                    helper.assertValueEqual(refreshedInbound.size(), cap, "Return refresh exceeded the configured limit");
+                    helper.assertFalse(outbound.contains(refreshedOutbound.getLast()), "Debug refresh missed outbound pool");
+                    helper.assertFalse(inbound.contains(refreshedInbound.getLast()), "Debug refresh missed return pool");
+                    int previousWildOffers = routes.offers(level, def.id(), start, 1).size();
+                    var previousWildLast = routes.offers(level, def.id(), start, 1).getLast();
+                    tool.getItem().useOn(new UseOnContext(routeOwner, InteractionHand.MAIN_HAND,
+                            new BlockHitResult(Vec3.atCenterOf(start), Direction.UP, start, false)));
+                    helper.assertTrue(routes.offers(level, def.id(), start, 1).size() == previousWildOffers
+                            && !routes.offers(level, def.id(), start, 1).getLast().id().equals(previousWildLast.id()),
+                            "Debug refresh did not replace an offer at the wild endpoint");
+                    helper.assertTrue(routes.offers(level, def.id(), start, -1).isEmpty(), "Debug refresh invented a return pool");
+                    var order = refreshedOutbound.getLast();
+                    helper.assertTrue(order.orderTemplateSource() == OrderTemplateSource.STATION_ROUTE && order.timeLimitTicks() == 1200,
+                            "Template source or deadline was lost");
+                    var restored = cn.blockforge.generated.createareofreight.StationWorldData.FreightOrder.loadFromData(order.saveForData());
+                    helper.assertTrue(order.routePath().equals(restored.routePath()) && restored.timeLimitTicks() == 1200,
+                            "Pending path or deadline did not persist");
+                    int platformNumber = stations.platformsAt(middle).stream().filter(platform -> platform.groupId() > 0)
+                            .findFirst().orElseThrow().number();
+                    helper.assertFalse(routes.accept(carrier, middle, def.id(), 1, order.id(), Integer.MAX_VALUE),
+                            "An unknown platform number was accepted");
+                    helper.assertTrue(routes.accept(carrier, middle, def.id(), 1, order.id(), platformNumber),
+                            "Public carrier could not claim a dedicated order on a valid player platform");
+                    var active = DispatchStationBlock.activeOrders(level, carrier).getFirst();
+                    try {
+                        helper.assertFalse(cn.blockforge.generated.createareofreight.block.PlayerDispatchStationBlock.acceptOrder(
+                                carrier, middle, order, () -> { throw new AssertionError("A duplicate offer was consumed"); }),
+                                "Carrier accepted a second order with the same number");
+                        routes.tick(level);
+                        helper.assertValueEqual(routes.offers(level, def.id(), middle, 1).size(), cap - 1,
+                                "A later vacancy was refilled before the ordinary timer");
+                        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), level.registryAccess());
+                        try {
+                            active.write(buffer);
+                            var decoded = ActiveFreightOrder.read(buffer);
+                            helper.assertValueEqual(decoded.destinationName(), "专线配送站", "Wrong dedicated station name in manifest");
+                        } finally {
+                            buffer.release();
+                        }
+                        helper.assertFalse(routes.accept(routeOwner, middle, def.id(), 1, order.id()), "The same offer was claimed twice");
+                        helper.assertTrue(routes.delete(routeOwner, def.id(), def.revision()), "Owner could not delete route");
+                        helper.assertTrue(DispatchStationBlock.isDestination(level, active, end) && active.routePath().equals(order.routePath()),
+                                "Deleting a route invalidated an already accepted destination");
+                    } finally {
+                        var cargo = PhysicalCargoService.INSTANCE.findLoaded(level, active.cargoSublevelUuid());
+                        if (cargo != null) PhysicalCargoService.INSTANCE.remove(level, cargo);
+                        DispatchStationBlock.saveActiveOrders(level, carrier, List.of());
+                    }
+                    helper.succeed();
                 } finally {
-                    buffer.release();
+                    cleanup.run();
                 }
-                helper.assertFalse(routes.accept(routeOwner, middle, def.id(), 1, order.id()), "The same offer was claimed twice");
-                helper.assertTrue(routes.delete(routeOwner, def.id(), def.revision()), "Owner could not delete route");
-                helper.assertTrue(DispatchStationBlock.isDestination(level, active, end) && active.routePath().equals(order.routePath()),
-                        "Deleting a route invalidated an already accepted destination");
-            } finally {
-                var cargo = PhysicalCargoService.INSTANCE.findLoaded(level, active.cargoSublevelUuid());
-                if (cargo != null) PhysicalCargoService.INSTANCE.remove(level, cargo);
-                DispatchStationBlock.saveActiveOrders(level, carrier, List.of());
-            }
-        } finally {
-            FreightGameplayConfig.ROUTE_MIN_LEG_DISTANCE.set(oldMin);
-            FreightGameplayConfig.ROUTE_ORDERS.set(oldTemplates);
-            for (BlockPos pos : List.of(start, middle, end)) {
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-                level.setBlock(pos.south(2).below(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-            }
+            });
+        } catch (RuntimeException | Error failure) {
+            cleanup.run();
+            throw failure;
         }
-        helper.succeed();
     }
 
     private static void installStation(GameTestHelper helper, BlockPos core, UUID owner) {

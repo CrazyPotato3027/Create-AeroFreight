@@ -52,6 +52,7 @@ public final class CargoIndexService {
     public static final String ACCEPTED_AT = "GeneratedModAcceptedAt";
     /** 以货物全局包围盒中心为准；低于此高度后立即删除物理货物及订单。 */
     public static final double VOID_DELETE_Y = -200.0D;
+    private static final int EXPIRATION_BUDGET = 64;
     /** 玩家停留在死亡界面时，每十秒为已加载货物续签一次保护票据。 */
     public static final long DEATH_PROTECTION_RECHECK_TICKS = 200L;
     /** 重生或退出死亡界面后再保留两秒，让 Sable 完成玩家实体与跟踪关系切换。 */
@@ -501,13 +502,13 @@ public final class CargoIndexService {
     public static void cleanupExpiredCargo(ServerLevel level, long gameTime, long maximumLifetime) {
         if (maximumLifetime <= 0L) return;
         CargoIndexSavedData index = CargoIndexSavedData.get(level);
-        for (CargoIndexSavedData.CargoRecord record : index.records()) {
-            if (record.pendingDeletion() || record.acceptedAt() <= 0L
-                    || gameTime < record.acceptedAt() || gameTime - record.acceptedAt() < maximumLifetime) continue;
-            index.markPendingDeletion(record.uuid());
+        if (gameTime < maximumLifetime) return;
+        long cutoff = gameTime - maximumLifetime;
+        for (int i = 0; i < EXPIRATION_BUDGET; i++) {
+            CargoIndexSavedData.CargoRecord record = index.pollExpired(cutoff);
+            if (record == null) break;
             FreightLifecycleEvents.postCargoDeleted(level, record, null, CargoDeletionReason.EXPIRED);
         }
-        tick(level);
     }
 
     /**

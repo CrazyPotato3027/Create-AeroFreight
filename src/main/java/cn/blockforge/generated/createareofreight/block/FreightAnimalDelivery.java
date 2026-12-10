@@ -2,7 +2,7 @@
 
 package cn.blockforge.generated.createareofreight.block;
 
-import cn.blockforge.generated.createareofreight.GeneratedMod;
+import cn.blockforge.generated.createareofreight.PlayerStationData;
 import cn.blockforge.generated.createareofreight.api.event.AnimalOrderRequirement;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
@@ -34,9 +34,9 @@ final class FreightAnimalDelivery {
         if (platforms.isEmpty() || order == null) return List.of();
         Set<BlockPos> usable = new HashSet<>();
         AABB area = null;
+        PlayerStationData stationData = PlayerStationData.get(level);
         for (BlockPos pos : platforms) {
-            var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
-            if (chunk == null || !chunk.getBlockState(pos).is(GeneratedMod.FREIGHT_PLATFORM.get())) continue;
+            if (!stationData.isLivePlatformBlock(level, pos)) continue;
             usable.add(pos);
             var cell = new AABB(pos);
             area = area == null ? cell : area.minmax(cell);

@@ -110,10 +110,13 @@ public final class FreightRadioGameTests {
         var receiver = (FreightRadioBlockEntity) helper.getBlockEntity(position);
         helper.assertTrue(helper.getBlockState(position).getCollisionShape(helper.getLevel(), helper.absolutePos(position))
                 .max(Direction.Axis.Y) == 0.5, "Receiver collision must cover exactly half a block");
-        helper.runAfterDelay(1, () -> receiver.acceptMessage("arrival"));
-        helper.runAfterDelay(3, () -> helper.assertBlockProperty(observer, BlockStateProperties.POWERED, true));
-        helper.runAfterDelay(7, () -> receiver.acceptMessage("arrival"));
-        helper.runAfterDelay(10, () -> {
+        long phase = Math.floorMod(helper.absolutePos(position).hashCode() - helper.getLevel().getGameTime(), 100);
+        // Avoid initial and periodic reception clearing the injected test text.
+        long start = phase <= 16 ? Math.max(5L, phase + 3L) : 5L;
+        helper.runAfterDelay(start, () -> receiver.acceptMessage("arrival"));
+        helper.runAfterDelay(start + 2L, () -> helper.assertBlockProperty(observer, BlockStateProperties.POWERED, true));
+        helper.runAfterDelay(start + 6L, () -> receiver.acceptMessage("arrival"));
+        helper.runAfterDelay(start + 9L, () -> {
             helper.assertBlockProperty(observer, BlockStateProperties.POWERED, false);
             helper.succeed();
         });

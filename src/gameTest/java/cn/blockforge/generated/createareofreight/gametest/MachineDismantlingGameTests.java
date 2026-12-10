@@ -33,21 +33,20 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class MachineDismantlingGameTests {
     private MachineDismantlingGameTests() {}
 
-    @GameTest(template = "empty", timeoutTicks = 20)
+    @GameTest(template = "empty", batch = "machine_placement_rotation", timeoutTicks = 20)
     public static void machinesFacePlacerAndRetainInventoryWhenRotated(GameTestHelper helper) {
         var level = helper.getLevel();
         var player = FakePlayerFactory.getMinecraft(level);
         player.setGameMode(GameType.SURVIVAL);
         float originalYaw = player.getYRot();
         var previousHand = player.getMainHandItem().copy();
-        int index = 0;
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
         try {
             for (Block block : new Block[]{GeneratedMod.PACKING_MACHINE.get(), GeneratedMod.ORDER_MACHINE.get()}) {
                 helper.assertTrue(block.defaultBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING)
                         == Direction.NORTH, "old machine model default orientation changed");
                 for (float yaw : new float[]{0, 90, 180, 270}) {
-                    BlockPos pos = helper.absolutePos(new BlockPos(2 + index % 4 * 2, 2, 2 + index / 4 * 4));
-                    index++;
+                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                     level.setBlock(pos.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
                     player.setPos(pos.getX() + .5, pos.getY(), pos.getZ() + 2.5);
                     player.setYRot(yaw);
@@ -56,7 +55,8 @@ public final class MachineDismantlingGameTests {
                             Direction.UP, pos.below(), false);
                     var result = block.asItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
                     var state = level.getBlockState(pos);
-                    helper.assertTrue(result.consumesAction() && state.is(block), "machine item placement failed");
+                    helper.assertTrue(result.consumesAction() && state.is(block), "machine item placement failed: " + block + ", yaw=" + yaw
+                            + ", result=" + result + ", state=" + state);
                     Direction facing = player.getDirection().getOpposite();
                     helper.assertTrue(state.getValue(BlockStateProperties.HORIZONTAL_FACING) == facing,
                             "machine front does not face the player: " + block + ", yaw=" + yaw);
@@ -68,9 +68,12 @@ public final class MachineDismantlingGameTests {
                             "rotation replaced machine entity or lost inventory");
                     helper.assertTrue(level.getBlockState(pos).getValue(BlockStateProperties.HORIZONTAL_FACING)
                             == facing.getClockWise(), "machine rotation ignored facing");
+                    inventory.clearContent();
                 }
             }
         } finally {
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            level.setBlock(pos.below(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             player.setYRot(originalYaw);
             player.setItemInHand(InteractionHand.MAIN_HAND, previousHand);
         }

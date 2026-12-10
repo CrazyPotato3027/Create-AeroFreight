@@ -376,7 +376,7 @@ public final class PlayerDispatchStationBlock extends Block {
         for (PlayerStationData.PlatformView platform : data.platformsAt(stationPos)) {
             if (platform.groupId() <= 0 || !platform.submit()) continue;
             for (BlockPos platformPos : platform.positions()) {
-                if (!level.getBlockState(platformPos).is(GeneratedMod.FREIGHT_PLATFORM.get())) continue;
+                if (!data.isLivePlatformBlock(level, platformPos)) continue;
                 if (DispatchStationBlock.hasCargoAtPlatform(level, platformPos, order)) return true;
             }
         }

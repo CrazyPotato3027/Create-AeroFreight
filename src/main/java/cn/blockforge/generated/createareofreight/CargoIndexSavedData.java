@@ -9,6 +9,7 @@ import cn.blockforge.generated.createareofreight.infrastructure.persistence.Frei
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import cn.blockforge.generated.createareofreight.application.station.StationOrderSchedule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -32,6 +33,8 @@ public final class CargoIndexSavedData extends SavedData {
     private static final String DATA_ID = "create_aerofreight_cargo_index";
     /** The initial failed deletion may be followed by at most three actual retries. */
     public static final int MAX_DELETION_RETRIES = 3;
+    // Index by acceptance time so changing the configured lifetime needs no rebuild.
+    private final StationOrderSchedule<UUID> expirationOrder = new StationOrderSchedule<>();
     private final Map<UUID, CargoRecord> records = new LinkedHashMap<>();
     /** 仅包含仍允许自动处理的待删除 UUID，暂停项保留隔离但不再参与定时扫描。 */
     private final Set<UUID> pendingDeletionUuids = new LinkedHashSet<>();
@@ -85,6 +88,7 @@ public final class CargoIndexSavedData extends SavedData {
             if (count > 0) data.deletionFailures.put(uuid, count);
             if (data.isDeletionRetryPaused(uuid)) data.pendingDeletionUuids.remove(uuid);
         }
+        for (CargoRecord record : data.records.values()) data.trackExpiration(record);
         return data;
     }
 
@@ -209,13 +213,29 @@ public final class CargoIndexSavedData extends SavedData {
                 current == null ? 0L : current.respawnGraceUntil());
         if (!next.equals(current)) {
             records.put(uuid, next);
+            trackExpiration(next);
             if (next.pendingDeletion() && !isDeletionRetryPaused(uuid)) pendingDeletionUuids.add(uuid);
             else pendingDeletionUuids.remove(uuid);
             setDirty();
         }
     }
 
+    private void trackExpiration(CargoRecord record) {
+        if (!record.pendingDeletion() && record.acceptedAt() > 0L) {
+            expirationOrder.schedule(record.uuid(), record.acceptedAt());
+        }
+    }
+
+    public CargoRecord pollExpired(long acceptedBeforeOrAt) {
+        UUID uuid = expirationOrder.poll(acceptedBeforeOrAt);
+        if (uuid == null) return null;
+        CargoRecord record = records.get(uuid);
+        markPendingDeletion(uuid);
+        return record;
+    }
+
     public void markPendingDeletion(UUID uuid) {
+        expirationOrder.cancel(uuid);
         CargoRecord current = records.get(uuid);
         if (current == null) {
             records.put(uuid, new CargoRecord(uuid, "", "", null, 0L, true, false, null, 0L));
@@ -261,6 +281,7 @@ public final class CargoIndexSavedData extends SavedData {
         if (uuid != null && linkedOrderCargos.remove(uuid)) setDirty();
     }
     public void remove(UUID uuid) {
+        expirationOrder.cancel(uuid);
         boolean changed = records.remove(uuid) != null;
         pendingDeletionUuids.remove(uuid);
         changed |= linkedOrderCargos.remove(uuid);

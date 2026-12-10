@@ -7,6 +7,7 @@ import cn.blockforge.generated.createareofreight.application.order.OrderPoolServ
 import cn.blockforge.generated.createareofreight.application.order.OrderRefillClock;
 import cn.blockforge.generated.createareofreight.application.order.RouteOrderPath;
 import cn.blockforge.generated.createareofreight.application.order.WeightedSelector;
+import cn.blockforge.generated.createareofreight.application.station.StationOrderSchedule;
 import cn.blockforge.generated.createareofreight.block.PlayerDispatchStationBlock;
 import cn.blockforge.generated.createareofreight.block.RouteDispatchStationBlock;
 import cn.blockforge.generated.createareofreight.infrastructure.persistence.GuardedSavedData;
@@ -18,6 +19,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.ArrayList;
@@ -38,8 +40,11 @@ public final class RouteStationData extends SavedData {
     public static final int MAX_EDITORS = 32;
     public static final int MAX_MAP_ROUTES = 24;
     private final Map<UUID, Route> routes = new LinkedHashMap<>();
-    private List<Pool> schedule = List.of();
-    private int cursor;
+    private final Map<Long, Set<Pool>> poolsByCoreChunk = new HashMap<>();
+    private final Set<Pool> loadedPools = new HashSet<>();
+    private final StationOrderSchedule<Pool> orderMaintenance = new StationOrderSchedule<>();
+    private long stationRevision = Long.MIN_VALUE;
+    private int minLeg, maxLeg, maxDistance, orderLimit;
     private int revision;
     private static volatile TemplateCatalog templateCatalog = new TemplateCatalog(List.of(), Map.of());
 
@@ -68,6 +73,7 @@ public final class RouteStationData extends SavedData {
 
     private static final class Route {
         private Definition definition;
+        private Boolean working;
         private final List<Pool> pools = new ArrayList<>();
         private Route(Definition definition, long due) {
             this.definition = definition;
@@ -217,8 +223,13 @@ public final class RouteStationData extends SavedData {
         if (previous != null && previous.definition.stops().equals(stops) && previous.definition.enabled() == enabled) {
             previous.definition = replacement;
         } else {
-            routes.put(replacement.id(), new Route(replacement, level.getGameTime()));
-            rebuildSchedule();
+            if (previous != null) unindexRoute(previous);
+            Route route = new Route(replacement, level.getGameTime());
+            routes.put(replacement.id(), route);
+            indexRoute(route);
+            for (Pool pool : route.pools) {
+                if (level.hasChunkAt(source(pool))) activatePool(pool, level.getGameTime());
+            }
         }
         changed();
         return null;
@@ -228,13 +239,76 @@ public final class RouteStationData extends SavedData {
         Route route = routes.get(id);
         if (route == null || !route.definition.canManage(player) || route.definition.revision() != expectedRevision) return false;
         routes.remove(id);
-        rebuildSchedule();
+        unindexRoute(route);
         changed();
         return true;
     }
 
-    private void rebuildSchedule() {
-        schedule = routes.values().stream().flatMap(route -> route.pools.stream()).toList();
+    private static BlockPos source(Pool pool) {
+        return pool.route.definition.stops().get(pool.index).position();
+    }
+
+    private void indexRoute(Route route) {
+        for (Pool pool : route.pools) {
+            long chunk = new ChunkPos(source(pool)).toLong();
+            poolsByCoreChunk.computeIfAbsent(chunk, key -> new HashSet<>()).add(pool);
+        }
+    }
+
+    private void unindexRoute(Route route) {
+        for (Pool pool : route.pools) {
+            long chunk = new ChunkPos(source(pool)).toLong();
+            Set<Pool> pools = poolsByCoreChunk.get(chunk);
+            pools.remove(pool);
+            if (pools.isEmpty()) poolsByCoreChunk.remove(chunk);
+            deactivatePool(pool);
+        }
+    }
+
+    public void stationChunkChanged(long chunk, boolean loaded, long now) {
+        for (Pool pool : poolsByCoreChunk.getOrDefault(chunk, Set.of())) {
+            if (loaded) activatePool(pool, now);
+            else deactivatePool(pool);
+        }
+    }
+
+    private void activatePool(Pool pool, long now) {
+        loadedPools.add(pool);
+        orderMaintenance.schedule(pool, now);
+    }
+
+    private void deactivatePool(Pool pool) {
+        loadedPools.remove(pool);
+        orderMaintenance.cancel(pool);
+    }
+
+    private void updateWorkingState(ServerLevel level, long now) {
+        long stationVersion = PlayerStationData.get(level).routeStationRevision();
+        int min = FreightGameplayConfig.routeSetting(FreightGameplayConfig.ROUTE_MIN_LEG_DISTANCE);
+        int max = FreightGameplayConfig.routeSetting(FreightGameplayConfig.ROUTE_MAX_LEG_DISTANCE);
+        int distance = FreightGameplayConfig.routeSetting(FreightGameplayConfig.ROUTE_MAX_TOTAL_DISTANCE);
+        int cap = limit();
+        if (stationRevision == stationVersion && minLeg == min && maxLeg == max
+                && maxDistance == distance && orderLimit == cap) return;
+        stationRevision = stationVersion;
+        minLeg = min;
+        maxLeg = max;
+        maxDistance = distance;
+        orderLimit = cap;
+        for (Route route : routes.values()) route.working = null;
+        for (Pool pool : loadedPools) orderMaintenance.schedule(pool, now);
+    }
+
+    private boolean isWorkingForMaintenance(ServerLevel level, Route route) {
+        if (route.working == null) route.working = isWorking(level, route.definition);
+        return route.working;
+    }
+
+    private void scheduleNextMaintenance(Pool pool, long now, boolean generating) {
+        long next = generating ? pool.refill.displayDue() : Long.MAX_VALUE;
+        for (var order : pool.offers) next = Math.min(next, order.createdAt() + StationWorldData.ORDER_LIFETIME_TICKS);
+        for (var order : pool.refillBatch) next = Math.min(next, order.createdAt() + StationWorldData.ORDER_LIFETIME_TICKS);
+        if (next != Long.MAX_VALUE) orderMaintenance.schedule(pool, Math.max(now + 1L, next));
     }
 
     private static double distance(BlockPos a, BlockPos b) {
@@ -256,14 +330,21 @@ public final class RouteStationData extends SavedData {
 
     public void tick(ServerLevel level) {
         long now = level.getGameTime();
-        int count = Math.min(REFRESH_BUDGET, schedule.size());
-        for (int checked = 0; checked < count; checked++) {
-            if (cursor >= schedule.size()) cursor = 0;
-            Pool pool = schedule.get(cursor++);
-            Definition route = pool.route.definition;
-            BlockPos source = route.stops().get(pool.index).position();
-            if (!level.hasChunkAt(source) || !RouteDispatchStationBlock.isDedicatedLineStation(level.getBlockState(source))
-                    || PlayerDispatchStationBlock.isOnPhysicalStructure(level, source)) continue;
+        if (loadedPools.isEmpty()) return;
+        updateWorkingState(level, now);
+        for (int checked = 0; checked < REFRESH_BUDGET; checked++) {
+            Pool pool = orderMaintenance.poll(now);
+            if (pool == null) break;
+            BlockPos source = source(pool);
+            if (!level.hasChunkAt(source)) {
+                deactivatePool(pool);
+                continue;
+            }
+            if (!RouteDispatchStationBlock.isDedicatedLineStation(level.getBlockState(source))) continue;
+            if (PlayerDispatchStationBlock.isOnPhysicalStructure(level, source)) {
+                orderMaintenance.schedule(pool, now + 600L);
+                continue;
+            }
             if (OrderPoolService.expire(pool.offers, now) > 0) changed();
             if (OrderPoolService.expire(pool.refillBatch, now) > 0) setDirty();
             int cap = limit();
@@ -276,7 +357,11 @@ public final class RouteStationData extends SavedData {
                 pool.refillBatch.subList(available, pool.refillBatch.size()).clear();
                 setDirty();
             }
-            if (!isWorking(level, route) || !PlayerStationData.get(level).stationAt(source).generate()) continue;
+            var station = PlayerStationData.get(level).stationAt(source);
+            if (station == null || !station.generate() || !isWorkingForMaintenance(level, pool.route)) {
+                scheduleNextMaintenance(pool, now, false);
+                continue;
+            }
             int vacancies = available - pool.refillBatch.size();
             boolean clockChanged = pool.refill.accrue(now, REFRESH_PERIOD, now, vacancies);
             if (pool.initialRefill) {
@@ -296,6 +381,7 @@ public final class RouteStationData extends SavedData {
                 changed();
             }
             if (clockChanged) setDirty();
+            if (loadedPools.contains(pool)) scheduleNextMaintenance(pool, now, true);
         }
     }
 
@@ -531,7 +617,7 @@ public final class RouteStationData extends SavedData {
             }
             data.routes.put(route.definition.id(), route);
         }
-        data.rebuildSchedule();
+        for (Route route : data.routes.values()) data.indexRoute(route);
         return data;
     }
 

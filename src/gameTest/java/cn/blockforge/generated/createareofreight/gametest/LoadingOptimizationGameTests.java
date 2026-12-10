@@ -33,26 +33,53 @@ public final class LoadingOptimizationGameTests {
   Object record=lookup.invoke(data,core);var field=recordClass.getDeclaredField("platforms");field.setAccessible(true);
   @SuppressWarnings("unchecked") List<Object> platforms=(List<Object>)field.get(record);
   var ctor=platformClass.getDeclaredConstructor(List.class,int.class,boolean.class,boolean.class);ctor.setAccessible(true);
-  var maintain=PlayerStationData.class.getDeclaredMethod("maintainPlatformIntegrity",net.minecraft.server.level.ServerLevel.class,recordClass);maintain.setAccessible(true);
-  var chunks=platformClass.getDeclaredField("chunks");chunks.setAccessible(true);
-  var connected=platformClass.getDeclaredField("connected");connected.setAccessible(true);
-  List<BlockPos> floor=List.of(core.below(),core.below().east(),core.below().east(2));
-  for(var p:floor)level.setBlock(p,GeneratedMod.FREIGHT_PLATFORM.get().defaultBlockState(),Block.UPDATE_ALL);
-  Object platform=ctor.newInstance(floor,1,true,true);platforms.add(platform);
-  helper.assertTrue((boolean)connected.get(platform),"connected platform cached as disconnected");
-  helper.assertTrue(((List<?>)chunks.get(platform)).size()<=2,"chunk list was not deduplicated");
-  for(int i=0;i<100;i++)helper.assertTrue((int)maintain.invoke(null,level,record)==0,"intact cached platform removed");
-  level.setBlock(floor.get(1),Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL);
-  helper.assertTrue((int)maintain.invoke(null,level,record)==1 && platforms.isEmpty(),"cached connectivity hid a missing block");
-  Object disconnected=ctor.newInstance(List.of(floor.getFirst(),floor.getLast()),1,true,true);platforms.add(disconnected);
-  helper.assertTrue(!(boolean)connected.get(disconnected) && (int)maintain.invoke(null,level,record)==1,"disconnected legacy record accepted");
-  Object unseen=ctor.newInstance(List.of(new BlockPos(30000000,core.getY()-1,30000000)),1,true,true);platforms.add(unseen);
-  helper.assertTrue((int)maintain.invoke(null,level,record)==0 && platforms.size()==1,"unloaded platform was treated as damage");
-  helper.assertTrue(!level.hasChunk(30000000>>4,30000000>>4),"integrity check loaded a distant chunk");
+  var index = PlayerStationData.class.getDeclaredMethod("indexPlatformChunks", recordClass);
+  index.setAccessible(true);
+  var chunks = platformClass.getDeclaredField("chunks");
+  chunks.setAccessible(true);
+  var connected = platformClass.getDeclaredField("connected");
+  connected.setAccessible(true);
+  level.setBlock(core, GeneratedMod.PLAYER_DISPATCH_STATION.get().defaultBlockState(), Block.UPDATE_ALL);
+  long coreChunk = new ChunkPos(core).toLong();
+  List<BlockPos> floor = List.of(core.below(), core.below().east(), core.below().east(2));
+  for (var pos : floor) level.setBlock(pos, GeneratedMod.FREIGHT_PLATFORM.get().defaultBlockState(), Block.UPDATE_ALL);
+  Object platform = ctor.newInstance(floor, 1, true, true);
+  platforms.add(platform);
+  index.invoke(data, record);
+  helper.assertTrue((boolean) connected.get(platform), "connected platform cached as disconnected");
+  helper.assertTrue(((List<?>) chunks.get(platform)).size() <= 2, "chunk list was not deduplicated");
+  data.platformChunkLoaded(coreChunk);
+  data.tickPlatformIntegrity(level);
+  helper.assertTrue(platforms.size() == 1, "chunk load removed an intact platform");
+
+  level.setBlock(floor.get(1), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+  data.tickPlatformIntegrity(level);
+  helper.assertTrue(platforms.size() == 1, "isolated queue unexpectedly rechecked without a notification");
+  helper.assertTrue(!data.isLivePlatformBlock(level, floor.get(1)), "cargo operation accepted a missing block");
+  data.tickPlatformIntegrity(level);
+  helper.assertTrue(platforms.isEmpty(), "observed block loss did not invalidate the snapshot");
+
+  Object disconnected = ctor.newInstance(List.of(floor.getFirst(), floor.getLast()), 1, true, true);
+  platforms.add(disconnected);
+  index.invoke(data, record);
+  data.platformChunkLoaded(coreChunk);
+  data.tickPlatformIntegrity(level);
+  helper.assertTrue(!(boolean) connected.get(disconnected) && platforms.isEmpty(), "disconnected legacy record accepted");
+
+  BlockPos distant = new BlockPos(30000000, core.getY() - 1, 30000000);
+  Object unseen = ctor.newInstance(List.of(distant), 1, true, true);
+  platforms.add(unseen);
+  index.invoke(data, record);
+  data.platformChunkLoaded(coreChunk);
+  data.tickPlatformIntegrity(level);
+  helper.assertTrue(platforms.size() == 1, "unloaded platform was treated as damage");
+  helper.assertTrue(!level.hasChunkAt(distant), "integrity check loaded a distant chunk");
   // Old data has no cache tags: loading must rebuild both derived fields.
-  var reloaded=PlayerStationData.load(data.save(new CompoundTag(),level.registryAccess()),level.registryAccess());
-  Object restored=lookup.invoke(reloaded,core);Object restoredPlatform=((List<?>)field.get(restored)).getFirst();
-  helper.assertTrue((boolean)connected.get(restoredPlatform) && ((List<?>)chunks.get(restoredPlatform)).size()==1,"geometry cache did not rebuild from old-format data");
+  var reloaded = PlayerStationData.load(data.save(new CompoundTag(), level.registryAccess()), level.registryAccess());
+  Object restored = lookup.invoke(reloaded, core);
+  Object restoredPlatform = ((List<?>) field.get(restored)).getFirst();
+  helper.assertTrue((boolean) connected.get(restoredPlatform) && ((List<?>) chunks.get(restoredPlatform)).size() == 1,
+          "geometry cache did not rebuild from old-format data");
   helper.succeed();
  }
  @GameTest(template="empty",timeoutTicks=200)

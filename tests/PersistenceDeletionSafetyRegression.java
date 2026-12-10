@@ -40,6 +40,7 @@ public final class PersistenceDeletionSafetyRegression {
         Path temp = Files.createTempDirectory(root.resolve(".tmp"), "persistence-deletion-test-");
         try {
             testRetries();
+            testExpirationIndex();
             testPersistentDeletionLimit();
             testDeletionEntryPoint();
             testVersions();
@@ -55,6 +56,32 @@ public final class PersistenceDeletionSafetyRegression {
             }
             net.minecraft.Util.shutdownExecutors();
         }
+    }
+
+    private static void testExpirationIndex() {
+        var index = new CargoIndexSavedData();
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        UUID removed = UUID.randomUUID();
+        UUID pending = UUID.randomUUID();
+        UUID legacy = UUID.randomUUID();
+        index.register(second, "second", "", null, 30L);
+        index.register(first, "first", "", null, 10L);
+        index.register(first, "first", "", null, 80L);
+        index.register(removed, "removed", "", null, 1L);
+        index.remove(removed);
+        index.register(pending, "pending", "", null, 2L);
+        index.markPendingDeletion(pending);
+        index.register(legacy, "legacy", "", null, 0L);
+        index = CargoIndexSavedData.load(index.save(new CompoundTag(), null), null);
+        require(index.pollExpired(9L) == null, "future cargo or legacy cargo without a timestamp must not expire");
+        require(index.pollExpired(10L).uuid().equals(first) && index.isPendingDeletion(first),
+                "oldest cargo must be marked for deletion at the exact cutoff, even after reloading");
+        require(index.pollExpired(10L) == null, "expired cargo must leave the due queue immediately");
+        index.register(legacy, "legacy", "", null, 20L);
+        require(index.pollExpired(30L).uuid().equals(legacy) && index.pollExpired(30L).uuid().equals(second)
+                        && index.pollExpired(Long.MAX_VALUE) == null,
+                "backfilled timestamps must enter the queue and removed or pending cargo must stay out");
     }
 
     private static void testRetries() {

@@ -142,13 +142,12 @@ public class DispatchStationBlock extends Block {
     }
 
     /** 返回锚点对应的真实核心方块，兼容手动核心、旧版结构和蓝图结构。 */
+    public static List<BlockPos> stationCoreCandidates(BlockPos anchor) {
+        return List.of(anchor, anchor.offset(0, 0, 2), anchor.offset(0, 0, 7), anchor.offset(-1, 0, -9));
+    }
+
     public static BlockPos stationCorePosition(Level level, BlockPos stationAnchor) {
-        for (BlockPos candidate : new BlockPos[]{
-                stationAnchor,
-                stationAnchor.offset(0, 0, 2),
-                stationAnchor.offset(0, 0, 7),
-                stationAnchor.offset(-1, 0, -9)
-        }) {
+        for (BlockPos candidate : stationCoreCandidates(stationAnchor)) {
             // 未生成目的地只允许返回坐标，不能用 getBlockState 触发远端区块加载。
             if (level.hasChunkAt(candidate) && level.getBlockState(candidate).is(GeneratedMod.DISPATCH_STATION.get())) {
                 return candidate;
@@ -946,14 +945,9 @@ public class DispatchStationBlock extends Block {
         if (!(level instanceof ServerLevel serverLevel) || !order.isInDimension(level)) {
             return false;
         }
-        if (PlayerStationData.get(serverLevel).stationAt(station) != null) {
-            for (PlayerStationData.PlatformView platform : PlayerStationData.get(serverLevel).platformsAt(station)) {
-                if (platform.groupId() > 0 && platform.submit() && platform.positions().stream()
-                        .anyMatch(platformPos -> hasCargoAtPlatform(serverLevel, platformPos, order))) {
-                    return true;
-                }
-            }
-            return false;
+        PlayerStationData data = PlayerStationData.get(serverLevel);
+        if (data.stationAt(station) != null) {
+            return PlayerDispatchStationBlock.hasCargoForPlayerStation(serverLevel, station, order, data);
         }
         ServerSubLevel cargo = PHYSICAL_CARGO.findLoaded(serverLevel, order.cargoSublevelUuid());
         return cargo != null && PHYSICAL_CARGO.isInsideWildStation(
@@ -967,16 +961,18 @@ public class DispatchStationBlock extends Block {
 
     private static boolean isCargoAtDestination(ServerLevel level, ServerSubLevel cargo, BlockPos station,
                                                  ActiveFreightOrder order) {
-        if (PlayerStationData.get(level).stationAt(station) != null) {
+        PlayerStationData data = PlayerStationData.get(level);
+        if (data.stationAt(station) != null) {
             CompoundTag userData = cargo.getUserDataTag();
             if (userData == null || !order.id().equals(userData.getString("GeneratedModOrderId"))) return false;
             cargo.updateBoundingBox();
             BoundingBox3dc bounds = cargo.boundingBox();
             if (bounds == null || cargo.isRemoved()) return false;
-            return PlayerStationData.get(level).platformsAt(station).stream()
+            return data.platformsAt(station).stream()
                     .filter(platform -> platform.groupId() > 0 && platform.submit())
                     .flatMap(platform -> platform.positions().stream())
-                    .anyMatch(platformPos -> PHYSICAL_CARGO.coversPlatform(bounds, platformPos)
+                    .anyMatch(platformPos -> data.isLivePlatformBlock(level, platformPos)
+                            && PHYSICAL_CARGO.coversPlatform(bounds, platformPos)
                             && PHYSICAL_CARGO.isSupported(level, bounds));
         }
         return PHYSICAL_CARGO.isInsideWildStation(

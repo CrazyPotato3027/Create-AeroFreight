@@ -42,7 +42,7 @@ neoForge {
             type = 'gameTestServer'
             sourceSet = sourceSets.gameTest
             loadedMods = [mods."${mod_id}", mods."${mod_id}_gametest"]
-            systemProperty 'neoforge.enabledGameTestNamespaces', "${project.mod_id},create_aerofreight_radio,create_aerofreight_cage,create_aerofreight_navigation"
+            systemProperty 'neoforge.enabledGameTestNamespaces', "${project.mod_id},create_aerofreight_radio,create_aerofreight_cage,create_aerofreight_navigation,create_aerofreight_traction"
         }
     }
 }
@@ -283,7 +283,7 @@ def regressionTasks = regressionScripts.collect { scriptPath ->
             executable = java21Launcher.get().executablePath.asFile.absolutePath
             args = ['--class-path', sourceSets.main.output.classesDirs.asPath,
                     scriptFile.absolutePath, projectDir.absolutePath]
-            if (taskSuffix in ['WildStationLazyOrdersRegression', 'StationGenerationWorkRegression', 'NamespaceMigrationRegression', 'RewardPoolWeightsRegression', 'ServerDisplayModifierRegression', 'ScaledMultiLineEditBoxRegression', 'UiLocalizationRegression', 'BuiltinLocalizationRegression', 'ReturnOrderRegression', 'ImportedRewardPresetRegression', 'ReceivingPlatformRegression', 'RewardDetailsRegression', 'AuditSafetyRegression', 'PersistenceDeletionSafetyRegression', 'SystemMessageLocalizationRegression', 'StationReputationRegression']) {
+            if (taskSuffix in ['WildStationLazyOrdersRegression', 'StationGenerationWorkRegression', 'StationMaintenanceLifecycleRegression', 'NamespaceMigrationRegression', 'RewardPoolWeightsRegression', 'ServerDisplayModifierRegression', 'ScaledMultiLineEditBoxRegression', 'UiLocalizationRegression', 'BuiltinLocalizationRegression', 'ReturnOrderRegression', 'ImportedRewardPresetRegression', 'ReceivingPlatformRegression', 'RewardDetailsRegression', 'AuditSafetyRegression', 'PersistenceDeletionSafetyRegression', 'SystemMessageLocalizationRegression', 'StationReputationRegression']) {
                 args = ['--class-path', sourceSets.main.output.classesDirs.asPath + File.pathSeparator
                         + sourceSets.main.compileClasspath.asPath
                         + (taskSuffix == 'BuiltinLocalizationRegression' ? File.pathSeparator + sourceSets.main.output.resourcesDir.absolutePath : '')

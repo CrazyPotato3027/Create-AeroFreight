@@ -23,6 +23,8 @@ import cn.blockforge.generated.createareofreight.application.order.CargoTemplate
 import cn.blockforge.generated.createareofreight.application.order.OrderDestinationGeometry;
 import cn.blockforge.generated.createareofreight.application.order.OrderPoolService;
 import cn.blockforge.generated.createareofreight.application.station.StationSpatialIndex;
+import cn.blockforge.generated.createareofreight.application.station.StationOrderSchedule;
+import cn.blockforge.generated.createareofreight.block.DispatchStationBlock;
 import cn.blockforge.generated.createareofreight.infrastructure.config.OrderIntroductionConfig;
 import cn.blockforge.generated.createareofreight.infrastructure.network.OrderNetworkProtocol;
 import cn.blockforge.generated.createareofreight.infrastructure.persistence.FreightDataVersions;
@@ -40,8 +42,10 @@ import net.minecraft.world.level.saveddata.SavedData;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -81,13 +85,14 @@ public final class StationWorldData extends SavedData {
     private ExternalStationStructures.WorldPlan externalPlan;
     private final StationSpatialIndex<StationRecord> stationIndex =
             new StationSpatialIndex<>(DESTINATION_GRID_SIZE, StationRecord::position);
-    private final ArrayDeque<BlockPos> refreshQueue = new ArrayDeque<>();
-    private final Set<BlockPos> queuedRefreshStations = new HashSet<>();
+    private final StationOrderSchedule<StationRecord> orderMaintenance = new StationOrderSchedule<>();
+    private final StationOrderSchedule<StationRecord> predictionValidation = new StationOrderSchedule<>();
+    private final Map<Long, Set<StationRecord>> stationCoreChunks = new HashMap<>();
+    private final Map<StationRecord, Long> loadedStationCores = new HashMap<>();
     // 不写入存档，旧世界重启后也会重新发现此前漏掉的候选目的地。
     private final Set<BlockPos> rejectedGeneratedStations = new HashSet<>();
     private final Set<BlockPos> excludedByStationConfig = new HashSet<>();
     private long checkedStationConfiguration = Long.MIN_VALUE;
-    private boolean refreshQueueInitialized;
     private final ArrayDeque<BlockPos> legacyRetargetQueue = new ArrayDeque<>();
 
     public static StationWorldData get(ServerLevel level) {
@@ -222,6 +227,8 @@ public final class StationWorldData extends SavedData {
         StationRecord station = find(source);
         if (station != null && !station.discoverySourceRemoved) {
             station.discoverySourceRemoved = true;
+            loadedStationCores.remove(station);
+            scheduleNextOrderMaintenance(station, level.getGameTime());
             setDirty();
         }
     }
@@ -254,6 +261,8 @@ public final class StationWorldData extends SavedData {
             station.discoverySourceRemoved = false;
             station.destinationValidationComplete = true;
         }
+        predictionValidation.cancel(station);
+        updateLoadedCore(level, station);
         // Physical registration never activates outgoing orders. GUI access does that separately.
         setDirty();
     }
@@ -303,6 +312,7 @@ public final class StationWorldData extends SavedData {
         station.candidateChunkZ = start.z;
         externalPlan = plan;
         hasExternalPredictions = true;
+        if (level.hasChunkAt(core)) predictionValidation.schedule(station, level.getGameTime());
         setDirty();
     }
 
@@ -324,7 +334,7 @@ public final class StationWorldData extends SavedData {
         if (station != null && station.state == StationState.PENDING_GENERATION && station.externalBinding == null) {
             if (!FreightGameplayConfig.generateWildDispatchStations()) return ExternalDestinationStatus.INVALID;
             if (!internalValidationCurrent(station)) {
-                enqueueRefresh(destination);
+                predictionValidation.schedule(station, level.getGameTime());
                 return ExternalDestinationStatus.VERIFYING;
             }
         }
@@ -396,7 +406,10 @@ public final class StationWorldData extends SavedData {
         StationRecord station = find(position);
         if (station == null || station.state != StationState.PENDING_GENERATION || station.externalBinding != null) return;
         station.destinationValidationQueued = false;
-        if (result == null) return;
+        if (result == null) {
+            predictionValidation.schedule(station, level.getGameTime() + 40L);
+            return;
+        }
         if (result == StationState.EXCLUDED_BY_CONFIGURATION) {
             StationState loaded = loadedExternalState(level, position);
             if (loaded == StationState.CONFIRMED) {
@@ -463,7 +476,11 @@ public final class StationWorldData extends SavedData {
             station.discoverySourceRemoved = false;
             station.destinationValidationComplete = true;
             station.destinationValidationQueued = false;
-            if (wasPredicted || wasRemoved || wasRejected) setDirty();
+            if (wasPredicted || wasRemoved || wasRejected) {
+                predictionValidation.cancel(station);
+                updateLoadedCore(level, station);
+                setDirty();
+            }
             // 返回值只表示该结构是否首次登记/从理论站点转为真实站点，用于播放一次生成音效。
             return wasPredicted || wasRemoved;
         }
@@ -524,12 +541,43 @@ public final class StationWorldData extends SavedData {
         return false;
     }
 
-    /** 每 tick 只处理固定预算的站点；其余站点保留在循环队列中。 */
+    public void stationChunkChanged(ServerLevel level, long chunkKey, boolean loaded) {
+        for (StationRecord station : stationCoreChunks.getOrDefault(chunkKey, Set.of())) {
+            if (station.state == StationState.PENDING_GENERATION) {
+                if (loaded && station.externalBinding != null && new ChunkPos(station.position).toLong() == chunkKey) {
+                    predictionValidation.schedule(station, level.getGameTime());
+                }
+                continue;
+            }
+            if (loaded) updateLoadedCore(level, station);
+            else if (java.util.Objects.equals(loadedStationCores.get(station), chunkKey)) {
+                loadedStationCores.remove(station);
+                orderMaintenance.cancel(station);
+            }
+        }
+    }
+
+    private void updateLoadedCore(ServerLevel level, StationRecord station) {
+        if (level == null || station.state != StationState.CONFIRMED || station.discoverySourceRemoved) return;
+        BlockPos core = DispatchStationBlock.stationCorePosition(level, station.position);
+        if (!level.hasChunkAt(core) || !level.getBlockState(core).is(GeneratedMod.DISPATCH_STATION.get())) return;
+        Long previous = loadedStationCores.put(station, new ChunkPos(core).toLong());
+        if (previous == null && station.orderPoolActivated) orderMaintenance.schedule(station, level.getGameTime());
+    }
+
     public boolean processRefreshBudget(ServerLevel level) {
+        if (level == null) return false;
+        long now = level.getGameTime();
         long configurationRevision = GeneratedMod.stationConfigurationRevision();
-        if (!refreshQueueInitialized || checkedStationConfiguration != configurationRevision) {
-            for (StationRecord station : stations) enqueueRefresh(station.position);
-            refreshQueueInitialized = true;
+        if (checkedStationConfiguration != configurationRevision) {
+            for (StationRecord station : stations) {
+                if (station.state == StationState.PENDING_GENERATION && station.externalBinding == null
+                        && (!internalValidationCurrent(station) || !station.orders.isEmpty())) {
+                    predictionValidation.schedule(station, now);
+                } else if (station.discoverySourceRemoved) {
+                    scheduleNextOrderMaintenance(station, now);
+                }
+            }
             checkedStationConfiguration = configurationRevision;
         }
         boolean changed = false;
@@ -537,45 +585,75 @@ public final class StationWorldData extends SavedData {
             StationRecord legacy = find(legacyRetargetQueue.removeFirst());
             if (legacy != null) changed = retargetProvisionalOrders(level, legacy);
         }
-        int processCount = Math.min(REFRESH_BUDGET_PER_TICK, refreshQueue.size());
-        for (int processed = 0; processed < processCount; processed++) {
-            BlockPos position = refreshQueue.removeFirst();
-            queuedRefreshStations.remove(position);
-            StationRecord station = find(position);
-            if (station != null && maintainStation(level, station)) changed = true;
-            if (station != null && find(position) == station) enqueueRefresh(position);
+        for (int processed = 0; processed < REFRESH_BUDGET_PER_TICK; processed++) {
+            StationRecord prediction = (processed % 2 == 0) ? predictionValidation.poll(now) : null;
+            if (prediction != null) {
+                changed |= maintainPrediction(level, prediction);
+                continue;
+            }
+            StationRecord station = orderMaintenance.poll(now);
+            if (station != null) {
+                changed |= maintainStation(level, station);
+                scheduleNextOrderMaintenance(station, now);
+                continue;
+            }
+            prediction = predictionValidation.poll(now);
+            if (prediction == null) break;
+            changed |= maintainPrediction(level, prediction);
         }
         if (changed) setDirty();
         return changed;
     }
 
+    private boolean maintainPrediction(ServerLevel level, StationRecord station) {
+        if (station.state != StationState.PENDING_GENERATION) return false;
+        if (station.externalBinding != null) {
+            StationState loaded = loadedExternalState(level, station.position);
+            if (loaded == null) return false;
+            if (loaded == StationState.CONFIRMED) registerStation(level, station.position);
+            else discardExternalPrediction(level, station);
+            return true;
+        }
+        if (FreightGameplayConfig.generateWildDispatchStations()
+                && !internalValidationCurrent(station) && !station.destinationValidationQueued) {
+            station.destinationValidationQueued = GeneratedMod.queuePredictedDestinationValidation(level, station.position);
+        }
+        if (station.orders.isEmpty()) return false;
+        station.orders.clear();
+        return true;
+    }
+
+    private void scheduleNextOrderMaintenance(StationRecord station, long now) {
+        if (find(station.position) != station) return;
+        long next = Long.MAX_VALUE;
+        if (station.discoverySourceRemoved || station.initialOrdersComplete && loadedStationCores.containsKey(station)) {
+            for (FreightOrder order : station.orders) next = Math.min(next, order.createdAt() + ORDER_LIFETIME_TICKS);
+        }
+        if (!station.discoverySourceRemoved && loadedStationCores.containsKey(station) && station.orderPoolActivated) {
+            next = Math.min(next, station.nextOrderAttemptTick);
+        }
+        if (next != Long.MAX_VALUE) orderMaintenance.schedule(station, Math.max(now + 1L, next));
+        else orderMaintenance.cancel(station);
+    }
+
     private boolean maintainStation(ServerLevel level, StationRecord station) {
-        if (station.state == StationState.PENDING_GENERATION) {
-            if (station.externalBinding != null) {
-                StationState loaded = loadedExternalState(level, station.position);
-                if (loaded == null) return false;
-                if (loaded == StationState.CONFIRMED) registerStation(level, station.position);
-                else discardExternalPrediction(level, station);
-                return true;
-            }
-            if (FreightGameplayConfig.generateWildDispatchStations()
-                    && !internalValidationCurrent(station) && !station.destinationValidationQueued) {
-                station.destinationValidationQueued = GeneratedMod.queuePredictedDestinationValidation(
-                        level, station.position);
-            }
-            if (!station.orders.isEmpty()) {
-                station.orders.clear();
-                return true;
-            }
+        if (station.discoverySourceRemoved) return expireOrders(station, level.getGameTime()) > 0;
+        if (!station.orderPoolActivated || !loadedStationCores.containsKey(station)) return false;
+        BlockPos core = DispatchStationBlock.stationCorePosition(level, station.position);
+        if (!level.hasChunkAt(core) || !level.getBlockState(core).is(GeneratedMod.DISPATCH_STATION.get())) {
+            loadedStationCores.remove(station);
             return false;
         }
-        if (station.discoverySourceRemoved) return expireOrders(station, level.getGameTime()) > 0;
-        if (!station.orderPoolActivated) return false;
-        BlockPos core = cn.blockforge.generated.createareofreight.block.DispatchStationBlock.stationCorePosition(level, station.position);
-        if (!level.hasChunkAt(core) || !level.getBlockState(core).is(GeneratedMod.DISPATCH_STATION.get())) return false;
+        boolean refilled = false;
+        if (station.discoveryRefillPending) {
+            station.discoveryRefillPending = false;
+            int before = station.orders.size();
+            fillOrders(level, station, 5);
+            refilled = before != station.orders.size();
+        }
         if (!station.initialOrdersComplete) {
             long now = level.getGameTime();
-            if (now < station.nextOrderAttemptTick) return false;
+            if (now < station.nextOrderAttemptTick) return refilled;
             station.nextOrderAttemptTick = now + 20L;
             if (station.initialOrdersCreated < station.initialOrderTarget && addRandomGeneratedOrder(level, station))
                 station.initialOrdersCreated++;
@@ -587,14 +665,16 @@ public final class StationWorldData extends SavedData {
             return true;
         }
         long gameTime = level.getGameTime();
-        boolean changed = expireOrders(station, gameTime) > 0;
+        boolean changed = expireOrders(station, gameTime) > 0 || refilled;
         changed |= station.refill.accrue(gameTime, ORDER_GENERATION_INTERVAL_TICKS, station.nextOrderAttemptTick,
                 Math.max(0, MAX_GENERATED_ORDERS - station.orders.size()));
         if (station.refill.canAttempt(gameTime)) {
             station.refill.attempted(gameTime, addRandomGeneratedOrder(level, station), 600L);
             changed = true;
         }
-        station.nextOrderAttemptTick = station.refill.displayDue();
+        long next = station.refill.displayDue();
+        changed |= station.nextOrderAttemptTick != next;
+        station.nextOrderAttemptTick = next;
         return changed;
     }
 
@@ -627,7 +707,7 @@ public final class StationWorldData extends SavedData {
         expireOrders(station, level.getGameTime());
         if (station.orders.size() >= MAX_GENERATED_ORDERS) return false;
         if (!addRandomGeneratedOrder(level, station, false)) return false;
-        activateExplicitOrderAction(station);
+        activateExplicitOrderAction(level, station);
         setDirty();
         return true;
     }
@@ -640,11 +720,12 @@ public final class StationWorldData extends SavedData {
         // 调试刷新是显式的“生成一单”操作；满栏时只在确认有新目的地后替换最旧订单。
         FreightOrder order = createRandomOrder(level, station, true, cargoAllowedAt(level, station));
         if (order == null) return false;
-        activateExplicitOrderAction(station);
+        activateExplicitOrderAction(level, station);
         OrderPoolService.makeRoomForOne(station.orders, MAX_GENERATED_ORDERS);
         addGeneratedOrder(station, order);
         station.nextOrderAttemptTick = level.getGameTime() + ORDER_GENERATION_INTERVAL_TICKS;
         station.refill.reset(station.nextOrderAttemptTick);
+        scheduleNextOrderMaintenance(station, level.getGameTime());
         setDirty();
         return true;
     }
@@ -665,7 +746,8 @@ public final class StationWorldData extends SavedData {
         station.initialOrderTarget = 3 + level.random.nextInt(3);
         station.initialOrdersComplete = false;
         station.nextOrderAttemptTick = level.getGameTime();
-        enqueueRefresh(station.position);
+        updateLoadedCore(level, station);
+        if (loadedStationCores.containsKey(station)) orderMaintenance.schedule(station, level.getGameTime());
         setDirty();
     }
 
@@ -693,11 +775,12 @@ public final class StationWorldData extends SavedData {
     }
 
     /** Explicit ticket/debug actions retain their one-order behaviour without granting a fresh batch. */
-    private void activateExplicitOrderAction(StationRecord station) {
+    private void activateExplicitOrderAction(ServerLevel level, StationRecord station) {
         if (!station.orderPoolActivated) {
             station.orderPoolActivated = true;
             station.initialOrdersComplete = true;
-            enqueueRefresh(station.position);
+            updateLoadedCore(level, station);
+            scheduleNextOrderMaintenance(station, level.getGameTime());
             setDirty();
         }
     }
@@ -831,14 +914,13 @@ public final class StationWorldData extends SavedData {
         if (source == null || source.state != StationState.CONFIRMED || !source.orderPoolActivated || source.orders.size() >= 5) return;
         if (!source.initialOrdersComplete) {
             source.nextOrderAttemptTick = Math.min(source.nextOrderAttemptTick, level.getGameTime());
-            enqueueRefresh(source.position);
+            if (loadedStationCores.containsKey(source)) orderMaintenance.schedule(source, level.getGameTime());
             return;
         }
         // A new station's initial grant is a lifetime count, not an always-full pool.
         if (source.initialOrderTarget > 0) return;
-        int before = source.orders.size();
-        fillOrders(level, source, 5);
-        if (source.orders.size() != before) setDirty();
+        source.discoveryRefillPending = true;
+        if (loadedStationCores.containsKey(source)) orderMaintenance.schedule(source, level.getGameTime());
     }
 
     private StationRecord chooseDestinationFromCandidates(ServerLevel level, StationRecord source,
@@ -858,24 +940,26 @@ public final class StationWorldData extends SavedData {
         if (station.externalBinding != null) hasExternalPredictions = true;
         stationIndex.add(station);
         stations.add(station);
-        if (refreshQueueInitialized) enqueueRefresh(station.position);
+        for (BlockPos core : DispatchStationBlock.stationCoreCandidates(station.position)) {
+            stationCoreChunks.computeIfAbsent(new ChunkPos(core).toLong(), key -> new HashSet<>()).add(station);
+        }
+        if (checkedStationConfiguration != Long.MIN_VALUE && station.state == StationState.PENDING_GENERATION
+                && station.externalBinding == null && !internalValidationCurrent(station)) {
+            predictionValidation.schedule(station, 0L);
+        }
     }
 
     private void removeStationRecord(ServerLevel level, StationRecord station) {
         forgetDiscoverySource(level, station.position);
         stationIndex.remove(station);
         stations.remove(station);
-        refreshQueue.removeIf(station.position::equals);
-        queuedRefreshStations.remove(station.position);
-    }
-
-    private void enqueueRefresh(BlockPos position) {
-        StationRecord station = find(position);
-        if (station == null || !station.orderPoolActivated && (station.state != StationState.PENDING_GENERATION
-                || station.orders.isEmpty() && (station.externalBinding != null ? station.destinationValidationComplete
-                        : internalValidationCurrent(station)))) return;
-        if (queuedRefreshStations.add(position)) {
-            refreshQueue.addLast(position);
+        loadedStationCores.remove(station);
+        orderMaintenance.cancel(station);
+        predictionValidation.cancel(station);
+        for (BlockPos core : DispatchStationBlock.stationCoreCandidates(station.position)) {
+            long key = new ChunkPos(core).toLong();
+            Set<StationRecord> records = stationCoreChunks.get(key);
+            if (records != null && records.remove(station) && records.isEmpty()) stationCoreChunks.remove(key);
         }
     }
 
@@ -934,6 +1018,7 @@ public final class StationWorldData extends SavedData {
         private boolean discoverySourceRemoved;
         /** 旧版 predicted 记录必须完成一次候选起始区块检查后才能进入订单池。 */
         private boolean destinationValidationComplete = true;
+        private transient boolean discoveryRefillPending;
         private transient boolean destinationValidationQueued;
         private int candidateChunkX;
         private String placementRules = "";

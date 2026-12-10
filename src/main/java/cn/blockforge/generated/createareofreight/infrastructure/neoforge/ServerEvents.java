@@ -3,6 +3,9 @@
 package cn.blockforge.generated.createareofreight.infrastructure.neoforge;
 
 import cn.blockforge.generated.createareofreight.GeneratedMod;
+import cn.blockforge.generated.createareofreight.PlayerStationData;
+import cn.blockforge.generated.createareofreight.RouteStationData;
+import cn.blockforge.generated.createareofreight.StationWorldData;
 import cn.blockforge.generated.createareofreight.CargoIndexService;
 import cn.blockforge.generated.createareofreight.block.CargoGeneratorMenu;
 import cn.blockforge.generated.createareofreight.block.CargoListMenu;
@@ -40,11 +43,18 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.common.util.TriState;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.WeakHashMap;
+
 /** 将 NeoForge 服务器事件转换为模组应用入口。 */
 public final class ServerEvents {
     private static final int ADMIN_PERMISSION_LEVEL = 2;
     // Command spelling is independent of the persistent registry namespace.
     private static final String COMMAND_ROOT = "create_aerofreight";
+
+    // Load events can precede FULL status. Transfer coordinates only, then check on the server tick.
+    private static final Map<ServerLevel, Map<Long, Boolean>> STATION_CHUNK_CHANGES = new WeakHashMap<>();
 
     private ServerEvents() {}
 
@@ -69,6 +79,9 @@ public final class ServerEvents {
                 DisplayConfigSyncService.clear());
         gameBus.addListener((net.neoforged.neoforge.event.level.LevelEvent.Unload event) -> {
             if (event.getLevel() instanceof ServerLevel level) {
+                synchronized (STATION_CHUNK_CHANGES) {
+                    STATION_CHUNK_CHANGES.remove(level);
+                }
                 StationDisplayRefresh.unload(level);
                 cn.blockforge.generated.createareofreight.bootstrap.StationServices.registrations().unload(level);
                 GeneratedMod.clearDestinationDiscoveries(level);
@@ -89,12 +102,21 @@ public final class ServerEvents {
         gameBus.addListener(ServerEvents::onPlayerLoggedOut);
         gameBus.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Load event) -> {
             if (event.getLevel() instanceof ServerLevel level
-                    && event.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk chunk)
+                    && event.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk chunk) {
+                synchronized (STATION_CHUNK_CHANGES) {
+                    STATION_CHUNK_CHANGES.computeIfAbsent(level, key -> new HashMap<>()).put(chunk.getPos().toLong(), true);
+                }
                 StationDisplayRefresh.chunkLoaded(level, chunk);
+            }
         });
         gameBus.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Unload event) -> {
-            if (event.getLevel() instanceof ServerLevel level)
-                StationDisplayRefresh.chunkUnloaded(level, event.getChunk().getPos().toLong());
+            if (event.getLevel() instanceof ServerLevel level) {
+                long chunkKey = event.getChunk().getPos().toLong();
+                synchronized (STATION_CHUNK_CHANGES) {
+                    STATION_CHUNK_CHANGES.computeIfAbsent(level, key -> new HashMap<>()).put(chunkKey, false);
+                }
+                StationDisplayRefresh.chunkUnloaded(level, chunkKey);
+            }
         });
         gameBus.addListener(ServerEvents::onPlayerDeath);
         gameBus.addListener(ServerEvents::onPlayerClone);
@@ -502,6 +524,21 @@ public final class ServerEvents {
         int first = levels.isEmpty() ? 0 : Math.floorMod(event.getServer().getTickCount(), levels.size());
         for (int i = 0; i < levels.size(); i++) {
             ServerLevel level = levels.get((first + i) % levels.size());
+            Map<Long, Boolean> chunkChanges;
+            synchronized (STATION_CHUNK_CHANGES) {
+                chunkChanges = STATION_CHUNK_CHANGES.remove(level);
+            }
+            if (chunkChanges != null) {
+                PlayerStationData data = PlayerStationData.get(level);
+                StationWorldData wildStations = StationWorldData.get(level);
+                RouteStationData routeStations = RouteStationData.get(level);
+                chunkChanges.forEach((chunk, loaded) -> {
+                    if (loaded) data.stationChunkLoaded(level, chunk);
+                    else data.stationChunkUnloaded(chunk);
+                    wildStations.stationChunkChanged(level, chunk, loaded);
+                    routeStations.stationChunkChanged(chunk, loaded, level.getGameTime());
+                });
+            }
             GeneratedMod.tickServerLevel(level);
             ModifierCargoCollision.drain(level);
             StationDisplayRefresh.tick(level);

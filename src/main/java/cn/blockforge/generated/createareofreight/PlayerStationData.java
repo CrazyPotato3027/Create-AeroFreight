@@ -8,7 +8,8 @@ import cn.blockforge.generated.createareofreight.bootstrap.CargoServices;
 
 import cn.blockforge.generated.createareofreight.bootstrap.OrderServices;
 import cn.blockforge.generated.createareofreight.application.station.StationSpatialIndex;
-import cn.blockforge.generated.createareofreight.application.station.PeriodicStationSchedule;
+import cn.blockforge.generated.createareofreight.application.station.StationOrderSchedule;
+import cn.blockforge.generated.createareofreight.application.station.PlatformIntegritySchedule;
 import cn.blockforge.generated.createareofreight.api.event.OrderTemplateSource;
 import cn.blockforge.generated.createareofreight.application.order.OrderPoolService;
 import cn.blockforge.generated.createareofreight.application.order.CargoTemplateResolver;
@@ -36,6 +37,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -74,9 +76,14 @@ public final class PlayerStationData extends SavedData {
             new StationSpatialIndex<>(DESTINATION_GRID_SIZE, station -> station.position);
     /** 每次服务端运行为词条长途/专线范围各预热一次，解析仍受全局后台预算约束。 */
     private final Set<RouteDiscoveryRequest> modifierRouteDiscoveryRequests = new HashSet<>();
-    private int refreshCursor;
-    private final PeriodicStationSchedule<StationRecord> platformChecks = new PeriodicStationSchedule<>(100);
+    private static final int ORDER_MAINTENANCE_BUDGET = 8;
+    private final Set<StationRecord> loadedOrderStations = new HashSet<>();
+    private final StationOrderSchedule<StationRecord> orderMaintenance = new StationOrderSchedule<>();
+    private static final int PLATFORM_CHECK_BUDGET = 16;
+    private final PlatformIntegritySchedule<StationRecord, PlatformRecord> platformChecks =
+            new PlatformIntegritySchedule<>();
     /** 合并同一 tick 的收货条件变更；只在变更时清理内存中的待接订单，不读取远端区块。 */
+    private long routeStationRevision;
     private final Set<BlockPos> receivingPlatformChanges = new HashSet<>();
 
     public static PlayerStationData get(ServerLevel level) {
@@ -152,9 +159,15 @@ public final class PlayerStationData extends SavedData {
         record.routePlatformsPending = routeStation && PUBLIC_STATION_OWNER.equals(owner);
         record.nextOrderTick = level.getGameTime() + ORDER_INTERVAL;
         addStationRecord(record);
-        if (!routeStation) queueModifierRouteDiscovery(level, record);
+        if (routeStation) routeStationRevision++;
+        if (!routeStation && level.hasChunkAt(immutable)) {
+            loadedOrderStations.add(record);
+            orderMaintenance.schedule(record, level.getGameTime());
+        }
         setDirty();
     }
+
+    public long routeStationRevision() { return routeStationRevision; }
 
     public UUID routeStationId(BlockPos pos) {
         StationRecord record = recordAt(pos);
@@ -167,6 +180,7 @@ public final class PlayerStationData extends SavedData {
     }
 
     public void routePlatformChanged(ServerLevel level, BlockPos platform) {
+        platformBlockChanged(platform);
         for (StationRecord record : nearbyStations(platform, PLATFORM_SCAN_RADIUS)) {
             if (!record.routeStation || !PUBLIC_STATION_OWNER.equals(record.owner) || !inPlatformScanRange(record.position, platform)) continue;
             if (!record.routePlatformsPending) {
@@ -289,7 +303,7 @@ public final class PlayerStationData extends SavedData {
     private void addStationRecord(StationRecord station) {
         stationIndex.add(station);
         stations.add(station);
-        platformChecks.add(station, station.position.asLong());
+        indexPlatformChunks(station);
         receivingPlatformChanges.add(station.position);
     }
 
@@ -297,9 +311,12 @@ public final class PlayerStationData extends SavedData {
         StationRecord station = recordAt(pos);
         if (station == null) return false;
         stationIndex.remove(station);
+        if (station.routeStation) routeStationRevision++;
         displayChanged(pos, DISPLAY_DELIVERIES | DISPLAY_LIKES | DISPLAY_ANNOUNCEMENT);
         stations.removeIf(candidate -> candidate.position.equals(pos));
-        platformChecks.remove(station, station.position.asLong());
+        platformChecks.remove(station);
+        loadedOrderStations.remove(station);
+        orderMaintenance.cancel(station);
         modifierRouteDiscoveryRequests.removeIf(request -> request.source().equals(pos));
         StationWorldData.get(level).forgetDiscoverySource(level, pos);
         receivingPlatformChanges.add(pos.immutable());
@@ -493,6 +510,7 @@ public final class PlayerStationData extends SavedData {
                 level, stationPos, destination, snapshot);
         record.orders.add(isActiveFriendDestination(record, destination) ? order.withFriend(true) : order);
         recordDestination(record, destination);
+        noteOrderPoolChanged(level, record);
         setDirty();
         return true;
     }
@@ -528,6 +546,7 @@ public final class PlayerStationData extends SavedData {
         record.orders.add(isActiveFriendDestination(record, destination)
                 ? generatedOrder.withFriend(true) : generatedOrder);
         recordDestination(record, destination);
+        noteOrderPoolChanged(level, record);
         setDirty();
         return true;
     }
@@ -558,6 +577,7 @@ public final class PlayerStationData extends SavedData {
         recordDestination(record, generatedOrder.destination());
         record.nextOrderTick = level.getGameTime() + ORDER_INTERVAL;
         record.refill.reset(record.nextOrderTick);
+        noteOrderPoolChanged(level, record);
         setDirty();
         return true;
     }
@@ -566,6 +586,7 @@ public final class PlayerStationData extends SavedData {
         StationRecord record = recordAt(pos);
         if (record == null) return false;
         record.channelOpen = !record.channelOpen;
+        if (record.routeStation) routeStationRevision++;
         receivingPlatformChanges.add(record.position);
         setDirty();
         return record.channelOpen;
@@ -687,6 +708,7 @@ public final class PlayerStationData extends SavedData {
         record.platforms.addAll(ordered);
         record.groups.removeIf(group -> record.platforms.stream().noneMatch(platform -> platform.groupId == group.id));
         normalizePlatformNumbers(record);
+        indexPlatformChunks(record);
         if (existingOrderChanged) clearFixedOrderAssignments(record);
         receivingPlatformChanges.add(record.position);
         setDirty();
@@ -903,23 +925,71 @@ public final class PlayerStationData extends SavedData {
         }
         normalizePlatformNumbers(record);
         clearFixedOrderAssignments(record);
+        indexPlatformChunks(record);
+        receivingPlatformChanges.add(record.position);
         setDirty();
         return true;
     }
 
-    /** 删除超出扫描范围、缺块或已不再保持原连通性的登记平台。 */
-    private static int maintainPlatformIntegrity(ServerLevel level, StationRecord record) {
-        int before = record.platforms.size();
-        // 平台记录可能跨越核心所在区块。未加载部分只能暂缓核验，不能为了后台维护
-        // 调用 getBlockState 强制载入，也不能把暂时不可见的平台误判为已损坏。
-        record.platforms.removeIf(platform -> platformChunksLoaded(level, platform)
-                && !isPlatformIntact(level, platform, record.position));
-        record.groups.removeIf(group -> record.platforms.stream().noneMatch(platform -> platform.groupId == group.id));
-        if (before != record.platforms.size()) {
-            normalizePlatformNumbers(record);
-            clearFixedOrderAssignments(record);
+    private void indexPlatformChunks(StationRecord station) {
+        Set<Long> chunks = new HashSet<>();
+        chunks.add(new ChunkPos(station.position).toLong());
+        for (PlatformRecord platform : station.platforms) {
+            for (ChunkPos chunk : platform.chunks) chunks.add(chunk.toLong());
         }
-        return before - record.platforms.size();
+        platformChecks.reindex(station, chunks);
+    }
+
+    public void stationChunkLoaded(ServerLevel level, long chunkKey) {
+        platformChunkLoaded(chunkKey);
+        ChunkPos chunk = new ChunkPos(chunkKey);
+        for (StationRecord station : platformChecks.inChunk(chunkKey)) {
+            if (!station.routeStation && new ChunkPos(station.position).equals(chunk)) {
+                loadedOrderStations.add(station);
+                orderMaintenance.schedule(station, level.getGameTime());
+            }
+        }
+    }
+
+    public void stationChunkUnloaded(long chunkKey) {
+        ChunkPos chunk = new ChunkPos(chunkKey);
+        for (StationRecord station : platformChecks.inChunk(chunkKey)) {
+            if (new ChunkPos(station.position).equals(chunk)) {
+                loadedOrderStations.remove(station);
+                orderMaintenance.cancel(station);
+            }
+        }
+    }
+
+    public void platformChunkLoaded(long chunkKey) {
+        ChunkPos chunk = new ChunkPos(chunkKey);
+        for (StationRecord station : platformChecks.inChunk(chunkKey)) {
+            boolean coreLoaded = new ChunkPos(station.position).equals(chunk);
+            if (coreLoaded) platformChecks.enqueue(station, null);
+            for (PlatformRecord platform : station.platforms) {
+                if (coreLoaded || platform.chunks.contains(chunk)) platformChecks.enqueue(station, platform);
+            }
+        }
+    }
+
+    private void platformBlockChanged(BlockPos position) {
+        ChunkPos chunk = new ChunkPos(position);
+        for (StationRecord station : platformChecks.inChunk(chunk.toLong())) {
+            for (PlatformRecord platform : station.platforms) {
+                if (platform.chunks.contains(chunk) && platform.positions.contains(position)) {
+                    platformChecks.enqueue(station, platform);
+                }
+            }
+        }
+    }
+
+    /** Reuse a platform block read made during cargo operations to invalidate stale snapshots. */
+    public boolean isLivePlatformBlock(ServerLevel level, BlockPos position) {
+        var chunk = level.getChunkSource().getChunkNow(position.getX() >> 4, position.getZ() >> 4);
+        if (chunk == null) return false;
+        if (chunk.getBlockState(position).is(GeneratedMod.FREIGHT_PLATFORM.get())) return true;
+        platformBlockChanged(position);
+        return false;
     }
 
     private static boolean platformChunksLoaded(ServerLevel level, PlatformRecord platform) {
@@ -1075,7 +1145,7 @@ public final class PlayerStationData extends SavedData {
                 platformDisplayName(record, candidate.platform()));
     }
 
-    private static GenerationCandidate findModifierGenerationCandidate(ServerLevel level, StationRecord record,
+    private GenerationCandidate findModifierGenerationCandidate(ServerLevel level, StationRecord record,
                                                                         int assignedNumber,
                                                                         ModifierOrderSnapshot snapshot,
                                                                         Set<BlockPos> occupied) {
@@ -1108,7 +1178,7 @@ public final class PlayerStationData extends SavedData {
                 platformDisplayName(record, candidate.platform()));
     }
 
-    private static GenerationCandidate findGenerationCandidate(ServerLevel level, StationRecord record, int assignedNumber,
+    private GenerationCandidate findGenerationCandidate(ServerLevel level, StationRecord record, int assignedNumber,
                                                                int cargoWidth, int cargoHeight, int cargoLength,
                                                                String cargoTemplate,
                                                                Set<BlockPos> occupied) {
@@ -1178,7 +1248,7 @@ public final class PlayerStationData extends SavedData {
         return List.copyOf(origins);
     }
 
-    private static BlockPos centeredPlatformOrigin(ServerLevel level, PlatformRecord platform,
+    private BlockPos centeredPlatformOrigin(ServerLevel level, PlatformRecord platform,
                                                    int cargoWidth, int cargoHeight, int cargoLength,
                                                    String cargoTemplate,
                                                    Set<BlockPos> occupied) {
@@ -1188,7 +1258,7 @@ public final class PlayerStationData extends SavedData {
             boolean free = true;
             for (int x = 0; x < cargoWidth && free; x++) {
                 for (int z = 0; z < cargoLength; z++) {
-                    if (!level.getBlockState(origin.offset(x, -1, z)).is(GeneratedMod.FREIGHT_PLATFORM.get())
+                    if (!isLivePlatformBlock(level, origin.offset(x, -1, z))
                             || !level.getBlockState(origin.offset(x, -1, z).above()).canBeReplaced()) {
                         free = false;
                         break;
@@ -1344,7 +1414,7 @@ public final class PlayerStationData extends SavedData {
         return orderDestinationCandidates(level, source, cargoWidth, cargoLength).contains(destination);
     }
 
-    private static BlockPos centeredModifierPlatformOrigin(ServerLevel level, PlatformRecord platform,
+    private BlockPos centeredModifierPlatformOrigin(ServerLevel level, PlatformRecord platform,
                                                             ModifierOrderSnapshot snapshot, Set<BlockPos> occupied,
                                                             int width, int height, int length) {
         if (height < 1 || platform.positions.stream().anyMatch(occupied::contains)) return null;
@@ -1352,7 +1422,7 @@ public final class PlayerStationData extends SavedData {
             boolean free = true;
             for (int x = 0; x < width && free; x++) {
                 for (int z = 0; z < length; z++) {
-                    if (!level.getBlockState(origin.offset(x, -1, z)).is(GeneratedMod.FREIGHT_PLATFORM.get())
+                    if (!isLivePlatformBlock(level, origin.offset(x, -1, z))
                             || !level.getBlockState(origin.offset(x, -1, z).above()).canBeReplaced()) {
                         free = false;
                         break;
@@ -1530,6 +1600,7 @@ public final class PlayerStationData extends SavedData {
     void invalidateModifierRouteDiscovery(Set<OrderDestinationDistanceConfig.SearchRange> ranges) {
         modifierRouteDiscoveryRequests.removeIf(request -> ranges.contains(new OrderDestinationDistanceConfig.SearchRange(
                 request.minimumDistance(), request.maximumDistance())));
+        for (StationRecord record : loadedOrderStations) orderMaintenance.schedule(record, 0L);
     }
 
     private record RouteDiscoveryRequest(BlockPos source, int minimumDistance, int maximumDistance) {}
@@ -1544,73 +1615,97 @@ public final class PlayerStationData extends SavedData {
                 FreightGameplayConfig.repeatDestinationChancePercent(), repeatAllowed, level.random::nextInt);
     }
 
-    /** 每 tick 最多维护 8 个玩家站点，按游标轮转，避免数百站点集中刷新。 */
+    private void noteOrderPoolChanged(ServerLevel level, StationRecord record) {
+        if (loadedOrderStations.contains(record)) orderMaintenance.schedule(record, level.getGameTime());
+    }
+
+    private void scheduleNextOrderMaintenance(StationRecord record, long now) {
+        long next = record.generate ? record.nextOrderTick : Long.MAX_VALUE;
+        for (var order : record.orders) {
+            next = Math.min(next, order.createdAt() + StationWorldData.ORDER_LIFETIME_TICKS);
+        }
+        if (next != Long.MAX_VALUE) orderMaintenance.schedule(record, Math.max(now + 1L, next));
+    }
+
+    /** Maintain up to eight due, loaded player stations without polling persisted records. */
     public boolean tick(ServerLevel level) {
         boolean changed = false;
         long gameTime = level.getGameTime();
-        int count = Math.min(8, stations.size());
-        for (int processed = 0; processed < count && !stations.isEmpty(); processed++) {
-            if (refreshCursor >= stations.size()) refreshCursor = 0;
-            StationRecord record = stations.get(refreshCursor++);
-            // 后台订单维护只能读取已经自然加载的站点。getBlockState 会同步取得完整区块，
-            // 对远端持久化坐标直接调用会形成反复加载/卸载循环并不断注册方块实体 ticker。
-            if (!level.hasChunkAt(record.position)) continue;
-            if (!cn.blockforge.generated.createareofreight.block.RouteDispatchStationBlock.isPlayerStation(
-                    level.getBlockState(record.position))) {
-                // 正常破坏会由方块事件立即解除登记；这里清理旧存档或异常关服遗留的记录。
-                if (removeStationRecord(level, record.position)) {
-                    refreshCursor = Math.max(0, refreshCursor - 1);
-                    changed = true;
-                }
+        for (int processed = 0; processed < ORDER_MAINTENANCE_BUDGET; processed++) {
+            StationRecord record = orderMaintenance.poll(gameTime);
+            if (record == null) break;
+            if (!level.hasChunkAt(record.position)) {
+                loadedOrderStations.remove(record);
                 continue;
             }
-            if (record.routeStation) continue;
+            if (!cn.blockforge.generated.createareofreight.block.RouteDispatchStationBlock.isPlayerStation(
+                    level.getBlockState(record.position))) {
+                changed |= removeStationRecord(level, record.position);
+                continue;
+            }
             if (PlayerDispatchStationBlock.isOnPhysicalStructure(level, record.position)) {
-                // 物理结构中的站点不刷新订单，原有订单保留，待站点回到世界后继续维护。
+                orderMaintenance.schedule(record, gameTime + ORDER_RETRY_INTERVAL);
                 continue;
             }
             queueModifierRouteDiscovery(level, record);
             if (expireOrders(record, gameTime) > 0) changed = true;
             // 关闭货运通道只让本站退出其他站点的目的地候选，不影响本站继续自然刷新订单。
-            if (!record.generate) continue;
-            changed |= record.refill.accrue(gameTime, ORDER_INTERVAL, record.nextOrderTick,
-                    Math.max(0, MAX_GENERATED_ORDERS - record.orders.size()));
-            record.nextOrderTick = record.refill.displayDue();
-            if (!record.refill.canAttempt(gameTime)) continue;
-            // 订单池只描述可接取的运输任务；平台是否暂时被货物占用，在接单时再判断。
-            // 这样平台有货时仍会正常刷新订单，待货物移走后即可接取。
-            var generatedOrder = createNaturalOrder(level, record);
-            if (generatedOrder != null) {
-                record.orders.add(generatedOrder);
-                recordDestination(record, generatedOrder.destination());
+            if (record.generate) {
+                changed |= record.refill.accrue(gameTime, ORDER_INTERVAL, record.nextOrderTick,
+                        Math.max(0, MAX_GENERATED_ORDERS - record.orders.size()));
+                record.nextOrderTick = record.refill.displayDue();
+                if (record.refill.canAttempt(gameTime)) {
+                    var order = createNaturalOrder(level, record);
+                    if (order != null) {
+                        record.orders.add(order);
+                        recordDestination(record, order.destination());
+                    }
+                    record.refill.attempted(gameTime, order != null, ORDER_RETRY_INTERVAL);
+                    record.nextOrderTick = record.refill.displayDue();
+                    changed = true;
+                }
             }
-            record.refill.attempted(gameTime, generatedOrder != null, ORDER_RETRY_INTERVAL);
-            record.nextOrderTick = record.refill.displayDue();
-            changed = true;
+            if (loadedOrderStations.contains(record)) scheduleNextOrderMaintenance(record, gameTime);
         }
         if (changed) setDirty();
         return changed;
     }
 
-    /** 自然加载的玩家站各自每 100 tick 核验平台，独立于订单刷新游标和数量预算。 */
+    /** Drain event-driven checks without loading chunks or walking the station list. */
     public void tickPlatformIntegrity(ServerLevel level) {
+        if (!platformChecks.hasPending() && receivingPlatformChanges.isEmpty()) return;
         boolean changed = false;
-        for (StationRecord record : platformChecks.due(level.getGameTime())) {
+        Map<StationRecord, Integer> removals = new LinkedHashMap<>();
+        for (int i = 0; i < PLATFORM_CHECK_BUDGET; i++) {
+            var check = platformChecks.poll();
+            if (check == null) break;
+            StationRecord record = check.station();
             if (!level.hasChunkAt(record.position)) continue;
             if (!cn.blockforge.generated.createareofreight.block.RouteDispatchStationBlock.isPlayerStation(
                     level.getBlockState(record.position))) {
                 changed |= removeStationRecord(level, record.position);
                 continue;
             }
-            if (PlayerDispatchStationBlock.isOnPhysicalStructure(level, record.position)) continue;
-            int removedPlatforms = maintainPlatformIntegrity(level, record);
-            if (removedPlatforms <= 0) continue;
+            PlatformRecord platform = check.platform();
+            if (platform == null || !record.platforms.contains(platform)
+                    || PlayerDispatchStationBlock.isOnPhysicalStructure(level, record.position)
+                    || !platformChunksLoaded(level, platform) || isPlatformIntact(level, platform, record.position)) {
+                continue;
+            }
+            record.platforms.remove(platform);
+            removals.merge(record, 1, Integer::sum);
+        }
+        for (var removal : removals.entrySet()) {
+            StationRecord record = removal.getKey();
+            record.groups.removeIf(group -> record.platforms.stream().noneMatch(platform -> platform.groupId == group.id));
+            normalizePlatformNumbers(record);
+            clearFixedOrderAssignments(record);
+            indexPlatformChunks(record);
             receivingPlatformChanges.add(record.position);
             changed = true;
             for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
                 if (player.getUUID().equals(record.owner)) player.displayClientMessage(Component.translatable(
-                        "message.create_aerofreight.platforms_unregistered", removedPlatforms), false);
-                // 所有正在管理该站的玩家（包括管理员）都应收到平台列表更新。
+                        "message.create_aerofreight.platforms_unregistered", removal.getValue()), false);
                 if (player.level() == level)
                     cn.blockforge.generated.createareofreight.block.PlayerPlatformMenu.syncOpenMenu(player, record.position);
             }
