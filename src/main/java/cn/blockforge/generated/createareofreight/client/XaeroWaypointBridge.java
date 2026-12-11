@@ -25,22 +25,21 @@ public final class XaeroWaypointBridge {
     private XaeroWaypointBridge() {
     }
 
-    public static void apply(WaypointSyncPayload payload) {
+    public static boolean apply(WaypointSyncPayload payload) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null) return;
+        if (minecraft.level == null) return false;
         String action = payload.destinations().getString("Action");
-        if (!action.equals("add") && !action.equals("remove")) return;
+        if (!action.equals("add") && !action.equals("remove")) return false;
         String orderId = payload.destinations().getString("OrderId");
-        if (orderId.isEmpty()) return;
+        if (orderId.isEmpty()) return false;
 
         try {
-            // 先更新当前会话，再同步世界文件。只更新内存中的当前路径点集合时，
-            // Xaero 重新载入世界可能把旧路径点恢复回来；双写可以清理残留记录。
-            applyToLoadedXaero(payload, action, orderId);
-        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // Prefer Xaero's own persistence; avoid rewriting its file after a successful save.
+            if (applyToLoadedXaero(payload, action, orderId)) return true;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
             // Xaero 尚未完成客户端会话初始化时，继续尝试直接更新当前世界文件。
         }
-        applyToXaeroWorldFile(minecraft, payload, action, orderId);
+        return applyToXaeroWorldFile(minecraft, payload, action, orderId);
     }
 
     private static boolean applyToLoadedXaero(WaypointSyncPayload payload, String action, String orderId)
@@ -70,9 +69,13 @@ public final class XaeroWaypointBridge {
                     payload.destinations().getInt("Z"), name, freightType, 6, 0, false));
         }
 
-        Object worldManagerIo = invoke(session, "getWorldManagerIO");
+        Object worldManagerIo = worldManagerIo(session, manager);
         invoke(worldManagerIo, "saveWorld", new Class<?>[]{world.getClass().getSuperclass()}, world);
-        refreshLoadedXaero(session);
+        try {
+            refreshLoadedXaero(session);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+            // Rendering refresh is optional once Xaero has saved its live waypoint collection.
+        }
         return true;
     }
 
@@ -95,19 +98,27 @@ public final class XaeroWaypointBridge {
         if (renderer != null) invoke(renderer, "updateWaypointCollection");
     }
 
-    private static void applyToXaeroWorldFile(Minecraft minecraft, WaypointSyncPayload payload,
+    private static Object worldManagerIo(Object session, Object manager) throws ReflectiveOperationException {
+        try {
+            return invoke(manager, "getWorldManagerIO");
+        } catch (NoSuchMethodException olderVersion) {
+            return invoke(session, "getWorldManagerIO");
+        }
+    }
+
+    private static boolean applyToXaeroWorldFile(Minecraft minecraft, WaypointSyncPayload payload,
                                                String action, String orderId) {
         try {
             Class<?> sessionType = Class.forName(XAERO_SESSION);
             Object session = sessionType.getMethod("getCurrentSession").invoke(null);
-            if (session == null) return;
+            if (session == null) return false;
             Object manager = invoke(session, "getWaypointsManager");
             Object world = invoke(manager, "getCurrentWorld");
-            if (world == null) return;
-            Object worldManagerIo = invoke(session, "getWorldManagerIO");
+            if (world == null) return false;
+            Object worldManagerIo = worldManagerIo(session, manager);
             Object fileObject = invoke(worldManagerIo, "getWorldFile",
                     new Class<?>[]{world.getClass().getSuperclass()}, world);
-            if (!(fileObject instanceof Path file)) return;
+            if (!(fileObject instanceof Path file)) return false;
 
             List<String> lines = Files.exists(file)
                     ? new ArrayList<>(Files.readAllLines(file, StandardCharsets.UTF_8)) : new ArrayList<>();
@@ -126,8 +137,10 @@ public final class XaeroWaypointBridge {
                 Files.createDirectories(file.getParent());
                 Files.write(file, lines, StandardCharsets.UTF_8);
             }
-        } catch (IOException | ReflectiveOperationException | RuntimeException ignored) {
+            return true;
+        } catch (IOException | ReflectiveOperationException | RuntimeException | LinkageError ignored) {
             // 路径点是可选联动，文件不可写时不影响订单功能。
+            return false;
         }
     }
 

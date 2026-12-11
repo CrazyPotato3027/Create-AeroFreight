@@ -222,7 +222,7 @@ abstract class StationOrderScreen<T extends AbstractContainerMenu> extends Curso
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(graphics, mouseX, mouseY, partialTick);
         if (panelWidth > 0) {
-            routeMap.render(graphics, font, minecraft, mouseX, mouseY, interfaceScale(), guiTheme());
+            routeMap.render(graphics, font, minecraft, mouseX, mouseY, interfaceScale(), partialTick, guiTheme());
         }
         if (detailsWidth > 0) renderOrderDetails(graphics);
     }

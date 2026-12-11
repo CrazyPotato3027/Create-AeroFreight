@@ -2580,5 +2580,16 @@
   "screen.create_aerofreight.economy.details": "Currency details",
   "message.create_aerofreight.economy_insufficient": "You do not have enough currency to accept this order.",
   "message.create_aerofreight.economy_unavailable": "Order economy is currently unavailable.",
-  "message.create_aerofreight.economy_pending": "A currency transaction is pending. Your server can recover confirmed operations."
+  "message.create_aerofreight.economy_pending": "A currency transaction is pending. Your server can recover confirmed operations.",
+  "screen.create_aerofreight.map_settings.title": "Map integration",
+  "screen.create_aerofreight.map_settings.tiles": "Route map terrain",
+  "screen.create_aerofreight.map_settings.waypoints": "Order waypoint provider",
+  "screen.create_aerofreight.map_settings.source.auto": "Auto",
+  "screen.create_aerofreight.map_settings.source.xaero": "Xaero",
+  "screen.create_aerofreight.map_settings.source.diorama": "Diorama",
+  "screen.create_aerofreight.map_settings.source.none": "Disabled",
+  "screen.create_aerofreight.map_settings.hint": "Auto prefers Xaero; unavailable sources fall back safely.",
+  "screen.create_aerofreight.map_settings.available_tiles": "Terrain: %s",
+  "screen.create_aerofreight.map_settings.available_waypoints": "Waypoints: %s",
+  "message.create_aerofreight.waypoint_unavailable": "Could not create the order waypoint. Check the selected map mod in Mods > Configure."
 }

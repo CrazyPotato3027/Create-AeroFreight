@@ -324,7 +324,7 @@ public class DispatchStationBlock extends Block {
         }
     }
 
-    /** 由货运清单按钮显式创建指定订单的 Xaero 路径点。 */
+    /** 由货运清单按钮显式创建指定订单的路径点。 */
     public static boolean createWaypoint(ServerPlayer player, String orderId) {
         if (!(player.level() instanceof ServerLevel level)) return false;
         ActiveFreightOrder order = activeOrders(level, player).stream()
@@ -343,17 +343,18 @@ public class DispatchStationBlock extends Block {
         waypoint.putInt("Y", order.destination().getY());
         waypoint.putInt("Z", order.destination().getZ());
         waypoint.putString("Name", order.destinationName());
+        waypoint.putString("Dimension", level.dimension().location().toString());
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
                 new cn.blockforge.generated.createareofreight.WaypointSyncPayload(waypoint));
-        player.displayClientMessage(Component.translatable("message.create_aerofreight.waypoint_created"), false);
         return true;
     }
 
-    /** 订单删除或交付时清理该订单对应的 Xaero 路径点。 */
+    /** 订单删除或交付时清理该订单对应的路径点。 */
     public static void removeWaypoint(ServerPlayer player, ActiveFreightOrder order) {
         CompoundTag waypoint = new CompoundTag();
         waypoint.putString("Action", "remove");
         waypoint.putString("OrderId", order.id());
+        if (order.orderDimension() != null) waypoint.putString("Dimension", order.orderDimension().toString());
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
                 new cn.blockforge.generated.createareofreight.WaypointSyncPayload(waypoint));
     }

@@ -61,6 +61,8 @@ public final class ModConfigs {
     private ModConfigs() {}
 
     public static void register(IEventBus modBus, ModContainer modContainer) {
+        modContainer.registerConfig(ModConfig.Type.CLIENT, ClientMapConfig.SPEC,
+                configPath("create_aerofreight-client.toml"));
         modBus.addListener(ModConfigs::onConfigLoading);
         modBus.addListener(ModConfigs::onConfigReloading);
         TemplateDirectories.prepareDefaults();
@@ -99,6 +101,7 @@ public final class ModConfigs {
     }
 
     private static void onConfigLoading(ModConfigEvent.Loading event) {
+        if (event.getConfig().getType() == ModConfig.Type.CLIENT) return;
         try {
             TomlStringArrayFormatter.formatLoadedFile(event.getConfig().getFileName());
         } catch (IOException exception) {
@@ -108,6 +111,7 @@ public final class ModConfigs {
     }
 
     private static void onConfigReloading(ModConfigEvent.Reloading event) {
+        if (event.getConfig().getType() == ModConfig.Type.CLIENT) return;
         refreshDestinationSearchRanges();
         if (!event.getConfig().getFileName().replace('\\', '/').endsWith("/create_aerofreight-wild-station-structures-common.toml")) return;
         var server = ServerLifecycleHooks.getCurrentServer();

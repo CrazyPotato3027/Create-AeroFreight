@@ -119,6 +119,7 @@ final class StationOrderMap {
     private double centerX;
     private double centerZ;
     private double zoom = 1;
+    private RouteMapProjection projection = RouteMapProjection.FLAT;
     private long animationStart;
     private boolean pressed;
     private boolean dragging;
@@ -217,7 +218,8 @@ final class StationOrderMap {
         focus(destination, reveal);
         if (reveal && fitted && width > 0 && destination != null) {
             Viewport view = viewport();
-            if (!view.contains(view.xAt(destination.getX() + .5), view.yAt(destination.getZ() + .5), 12)) {
+            Point marker = point(view, destination);
+            if (!view.contains(marker.x(), marker.y(), 12)) {
                 centerX = destination.getX() + .5;
                 centerZ = destination.getZ() + .5;
             }
@@ -278,7 +280,7 @@ final class StationOrderMap {
     }
 
     void renderEditor(GuiGraphics graphics, Font font, Minecraft minecraft, int mouseX, int mouseY,
-                      float interfaceScale, FreightGuiTheme theme, List<BlockPos> candidates,
+                      float interfaceScale, float partialTick, FreightGuiTheme theme, List<BlockPos> candidates,
                       RouteMapClient.Line line, BlockPos start, BlockPos end, BlockPos selected, int minLeg, int maxLeg) {
         if (!Objects.equals(selectedEditorSign, selected)) {
             selectedEditorSign = selected;
@@ -295,7 +297,8 @@ final class StationOrderMap {
                 (int) Math.ceil(view.right() * interfaceScale), (int) Math.ceil(view.bottom() * interfaceScale));
         try {
             graphics.blitSprite(MAP_GRID, view.left(), view.top(), view.width(), view.height());
-            XaeroStationMap.render(graphics, minecraft, view);
+            projection = ClientMapIntegrations.renderTerrain(graphics, minecraft, view, interfaceScale, partialTick);
+            view = viewport();
             lineDistance = drawDedicatedLanes(graphics, view, line, true, null, mouseX, mouseY, (from, to) -> {
                 double distance = Math.hypot(from.getX() - (double) to.getX(), from.getZ() - (double) to.getZ());
                 return distance >= minLeg && distance <= maxLeg;
@@ -351,7 +354,7 @@ final class StationOrderMap {
     }
 
     void render(GuiGraphics graphics, Font font, Minecraft minecraft,
-                int mouseX, int mouseY, float interfaceScale, FreightGuiTheme theme) {
+                int mouseX, int mouseY, float interfaceScale, float partialTick, FreightGuiTheme theme) {
         frameInset = theme.paper ? 5 : 1;
         theme.panel(graphics, FreightGuiTheme.ROUTE_BACKGROUND, x, y, width, height, 0xFF1D282D, FRAME);
         Component title = Component.translatable(TEXT + "title");
@@ -376,7 +379,8 @@ final class StationOrderMap {
                 (int) Math.ceil(view.right() * interfaceScale), (int) Math.ceil(view.bottom() * interfaceScale));
         try {
             graphics.blitSprite(MAP_GRID, view.left(), view.top(), view.width(), view.height());
-            XaeroStationMap.render(graphics, minecraft, view);
+            projection = ClientMapIntegrations.renderTerrain(graphics, minecraft, view, interfaceScale, partialTick);
+            view = viewport();
             Point origin = point(view, station);
             var lines = new ArrayList<RouteMapClient.Line>();
             var mapView = RouteMapClient.visible(minecraft, view);
@@ -941,7 +945,8 @@ final class StationOrderMap {
     }
 
     private static Point point(Viewport view, BlockPos position) {
-        return new Point((int) Math.round(view.xAt(position.getX() + .5)), (int) Math.round(view.yAt(position.getZ() + .5)));
+        return new Point((int) Math.round(view.projectX(position.getX() + .5, position.getY() + .5, position.getZ() + .5)),
+                (int) Math.round(view.projectY(position.getX() + .5, position.getY() + .5, position.getZ() + .5)));
     }
 
     boolean press(double mouseX, double mouseY) {
@@ -961,8 +966,9 @@ final class StationOrderMap {
     boolean drag(double mouseX, double mouseY) {
         if (!pressed) return false;
         if (pressedMap && (dragging || Math.hypot(mouseX - downX, mouseY - downY) >= 3)) {
-            centerX = Math.clamp(centerX - (mouseX - lastX) / zoom, -WORLD_LIMIT, WORLD_LIMIT);
-            centerZ = Math.clamp(centerZ - (mouseY - lastY) / zoom, -WORLD_LIMIT, WORLD_LIMIT);
+            Viewport view = viewport();
+            centerX = Math.clamp(centerX + view.worldX(lastX, lastY) - view.worldX(mouseX, mouseY), -WORLD_LIMIT, WORLD_LIMIT);
+            centerZ = Math.clamp(centerZ + view.worldZ(lastX, lastY) - view.worldZ(mouseX, mouseY), -WORLD_LIMIT, WORLD_LIMIT);
             lastX = mouseX;
             lastY = mouseY;
             dragging = true;
@@ -1060,7 +1066,9 @@ final class StationOrderMap {
     private void keepGroupPointVisible(Point point, int topPadding) {
         int clearY = groupTop() + groupHeight() + topPadding + 3;
         if (point.y() < clearY) {
-            centerZ = Math.clamp(centerZ - (clearY - point.y()) / zoom, -WORLD_LIMIT, WORLD_LIMIT);
+            Viewport view = viewport();
+            centerX = Math.clamp(centerX + view.worldX(point.x(), point.y()) - view.worldX(point.x(), clearY), -WORLD_LIMIT, WORLD_LIMIT);
+            centerZ = Math.clamp(centerZ + view.worldZ(point.x(), point.y()) - view.worldZ(point.x(), clearY), -WORLD_LIMIT, WORLD_LIMIT);
         }
     }
 
@@ -1154,11 +1162,12 @@ final class StationOrderMap {
         }
         Viewport view = viewport();
         if (view.contains(mouseX, mouseY, 0)) {
-            double worldX = view.worldX(mouseX);
-            double worldZ = view.worldZ(mouseY);
+            double worldX = view.worldX(mouseX, mouseY);
+            double worldZ = view.worldZ(mouseX, mouseY);
             zoom = Math.clamp(zoom * Math.pow(1.24, amount), MIN_ZOOM, MAX_ZOOM);
-            centerX = Math.clamp(worldX - (mouseX - view.middleX()) / zoom, -WORLD_LIMIT, WORLD_LIMIT);
-            centerZ = Math.clamp(worldZ - (mouseY - view.middleY()) / zoom, -WORLD_LIMIT, WORLD_LIMIT);
+            Viewport next = viewport();
+            centerX = Math.clamp(centerX + worldX - next.worldX(mouseX, mouseY), -WORLD_LIMIT, WORLD_LIMIT);
+            centerZ = Math.clamp(centerZ + worldZ - next.worldZ(mouseX, mouseY), -WORLD_LIMIT, WORLD_LIMIT);
             return true;
         }
         return false;
@@ -1202,7 +1211,7 @@ final class StationOrderMap {
 
     Viewport viewport() {
         return new Viewport(x + frameInset, y + 27, width - frameInset * 2, height - 27 - frameInset,
-                centerX, centerZ, zoom);
+                centerX, station.getY() + .5, centerZ, zoom, projection);
     }
 
     private record Point(int x, int y) {}
@@ -1221,7 +1230,9 @@ final class StationOrderMap {
         }
     }
 
-    record Viewport(int left, int top, int width, int height, double centerX, double centerZ, double zoom) {
+    record WorldBounds(double minX, double minZ, double maxX, double maxZ) {}
+    record Viewport(int left, int top, int width, int height, double centerX, double centerY,
+                    double centerZ, double zoom, RouteMapProjection projection) {
         int right() { return left + width; }
         int bottom() { return top + height; }
         MarkerBounds bounds() { return new MarkerBounds(left, top, right(), bottom()); }
@@ -1231,6 +1242,30 @@ final class StationOrderMap {
         double yAt(double z) { return middleY() + (z - centerZ) * zoom; }
         double worldX(double x) { return centerX + (x - middleX()) / zoom; }
         double worldZ(double y) { return centerZ + (y - middleY()) / zoom; }
+        double projectX(double x, double y, double z) {
+            return middleX() + projection.screenX(x - centerX, y - centerY, z - centerZ) * zoom;
+        }
+        double projectY(double x, double y, double z) {
+            return middleY() + projection.screenY(x - centerX, y - centerY, z - centerZ) * zoom;
+        }
+        double worldX(double screenX, double screenY) { return worldX(screenX, screenY, centerY); }
+        double worldZ(double screenX, double screenY) { return worldZ(screenX, screenY, centerY); }
+        private double worldX(double screenX, double screenY, double y) {
+            return centerX + projection.worldX((screenX - middleX()) / zoom, (screenY - middleY()) / zoom, y - centerY);
+        }
+        private double worldZ(double screenX, double screenY, double y) {
+            return centerZ + projection.worldZ((screenX - middleX()) / zoom, (screenY - middleY()) / zoom, y - centerY);
+        }
+        WorldBounds worldBounds(int minY, int maxY) {
+            double minX = Double.POSITIVE_INFINITY, minZ = minX, maxX = Double.NEGATIVE_INFINITY, maxZ = maxX;
+            for (double sx : new double[]{left, right()}) for (double sy : new double[]{top, bottom()})
+                for (double y : new double[]{minY, maxY}) {
+                    double wx = worldX(sx, sy, y), wz = worldZ(sx, sy, y);
+                    minX = Math.min(minX, wx); minZ = Math.min(minZ, wz);
+                    maxX = Math.max(maxX, wx); maxZ = Math.max(maxZ, wz);
+                }
+            return new WorldBounds(minX, minZ, maxX, maxZ);
+        }
 
         boolean contains(double x, double y, int margin) {
             return x >= left + margin && x < right() - margin && y >= top + margin && y < bottom() - margin;

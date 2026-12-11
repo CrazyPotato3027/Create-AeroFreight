@@ -384,7 +384,7 @@ public final class RouteDispatchStationScreen extends StationOrderScreen<RouteDi
         var theme = guiTheme();
         theme.panel(g, StationGuiSprites.background(mapStationType()), leftPos, topPos, imageWidth, imageHeight, 0xFFF4EAD5, 0xFF5D4733);
         if (editing) {
-            drawEditor(g, mx, my);
+            drawEditor(g, mx, my, partialTick);
             return;
         }
         if (menu.editorMode()) {
@@ -639,7 +639,7 @@ public final class RouteDispatchStationScreen extends StationOrderScreen<RouteDi
         g.pose().popPose();
     }
 
-    private void drawEditor(GuiGraphics g, int mx, int my) {
+    private void drawEditor(GuiGraphics g, int mx, int my, float partialTick) {
         int x = leftPos + FORM_MARGIN, y = topPos;
         int width = formWidth();
         var stops = draftStops();
@@ -655,7 +655,7 @@ public final class RouteDispatchStationScreen extends StationOrderScreen<RouteDi
                     draftRoute == null ? minecraft.player.getUUID() : draftRoute.owner(),
                     draftRoute == null ? minecraft.player.getGameProfile().getName() : draftRoute.ownerName(),
                     routeName.getValue().strip(), stops);
-            editorMap.renderEditor(g, font, minecraft, mx, my, interfaceScale(), guiTheme(),
+            editorMap.renderEditor(g, font, minecraft, mx, my, interfaceScale(), partialTick, guiTheme(),
                     editorPoints(stops), line, start, end, picked, menu.minLeg(), menu.maxLeg());
         }
         drawLabel(g, text("name"), x, y + 12, width, INK);
@@ -694,10 +694,11 @@ public final class RouteDispatchStationScreen extends StationOrderScreen<RouteDi
         requestAfter = now + (pickingPlayers ? 1500 : 5000);
         var data = identity(draftRoute);
         data.putInt("Request", ++requestId);
-        data.putInt("MinX", worldBound(Math.floor(view.worldX(view.left()))));
-        data.putInt("MinZ", worldBound(Math.floor(view.worldZ(view.top()))));
-        data.putInt("MaxX", worldBound(Math.ceil(view.worldX(view.right()))));
-        data.putInt("MaxZ", worldBound(Math.ceil(view.worldZ(view.bottom()))));
+        var bounds = view.worldBounds(minecraft.level.getMinBuildHeight(), minecraft.level.getMaxBuildHeight());
+        data.putInt("MinX", worldBound(Math.floor(bounds.minX())));
+        data.putInt("MinZ", worldBound(Math.floor(bounds.minZ())));
+        data.putInt("MaxX", worldBound(Math.ceil(bounds.maxX())));
+        data.putInt("MaxZ", worldBound(Math.ceil(bounds.maxZ())));
         data.putBoolean("Players", pickingPlayers);
         send(RoutePackets.EDITOR_DATA, data);
     }

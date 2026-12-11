@@ -2580,5 +2580,16 @@
   "screen.create_aerofreight.economy.details": "查看货币明细",
   "message.create_aerofreight.economy_insufficient": "余额不足，无法接取该订单。",
   "message.create_aerofreight.economy_unavailable": "货币结算暂不可用。",
-  "message.create_aerofreight.economy_pending": "有一笔货币交易待处理。"
+  "message.create_aerofreight.economy_pending": "有一笔货币交易待处理。",
+  "screen.create_aerofreight.map_settings.title": "地图联动设置",
+  "screen.create_aerofreight.map_settings.tiles": "航线图瓦片来源",
+  "screen.create_aerofreight.map_settings.waypoints": "订单路径点来源",
+  "screen.create_aerofreight.map_settings.source.auto": "自动选择",
+  "screen.create_aerofreight.map_settings.source.xaero": "Xaero",
+  "screen.create_aerofreight.map_settings.source.diorama": "Diorama",
+  "screen.create_aerofreight.map_settings.source.none": "关闭",
+  "screen.create_aerofreight.map_settings.hint": "自动模式优先使用 Xaero；来源不可用时安全回退。",
+  "screen.create_aerofreight.map_settings.available_tiles": "瓦片：%s",
+  "screen.create_aerofreight.map_settings.available_waypoints": "路径点：%s",
+  "message.create_aerofreight.waypoint_unavailable": "无法创建订单路径点，请在模组配置中检查路径点来源。"
 }

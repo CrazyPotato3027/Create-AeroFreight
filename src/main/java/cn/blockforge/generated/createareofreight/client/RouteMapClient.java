@@ -45,10 +45,11 @@ public final class RouteMapClient {
         if (now >= requestAfter) {
             requestAfter = now + 1000L;
             var data = new CompoundTag();
-            data.putInt("MinX", Math.clamp((int) Math.floor(view.worldX(view.left())), -30000000, 30000000));
-            data.putInt("MinZ", Math.clamp((int) Math.floor(view.worldZ(view.top())), -30000000, 30000000));
-            data.putInt("MaxX", Math.clamp((int) Math.ceil(view.worldX(view.right())), -30000000, 30000000));
-            data.putInt("MaxZ", Math.clamp((int) Math.ceil(view.worldZ(view.bottom())), -30000000, 30000000));
+            var bounds = view.worldBounds(minecraft.level.getMinBuildHeight(), minecraft.level.getMaxBuildHeight());
+            data.putInt("MinX", Math.clamp((int) Math.floor(bounds.minX()), -30000000, 30000000));
+            data.putInt("MinZ", Math.clamp((int) Math.floor(bounds.minZ()), -30000000, 30000000));
+            data.putInt("MaxX", Math.clamp((int) Math.ceil(bounds.maxX()), -30000000, 30000000));
+            data.putInt("MaxZ", Math.clamp((int) Math.ceil(bounds.maxZ()), -30000000, 30000000));
             data.putBoolean("Others", others);
             PacketDistributor.sendToServer(new RoutePackets.Request(menu.containerId, RoutePackets.MAP, data));
         }

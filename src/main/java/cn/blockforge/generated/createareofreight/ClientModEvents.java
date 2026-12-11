@@ -18,7 +18,8 @@ import cn.blockforge.generated.createareofreight.client.OrderMachineScreen;
 import cn.blockforge.generated.createareofreight.client.FreightManifestScreen;
 import cn.blockforge.generated.createareofreight.client.PlayerDispatchStationScreen;
 import cn.blockforge.generated.createareofreight.client.PlayerPlatformScreen;
-import cn.blockforge.generated.createareofreight.client.XaeroWaypointBridge;
+import cn.blockforge.generated.createareofreight.client.ClientMapIntegrations;
+import cn.blockforge.generated.createareofreight.client.MapSourceSettingsScreen;
 import cn.blockforge.generated.createareofreight.client.BlazeBurnerFreightVisualRegistration;
 import cn.blockforge.generated.createareofreight.client.CustomOrderTicketScreen;
 import cn.blockforge.generated.createareofreight.client.ModifierOrderTicketScreen;
@@ -126,7 +127,7 @@ public final class ClientModEvents {
             }
         }));
         WaypointSyncPayload.setClientHandler(payload -> Minecraft.getInstance().execute(() ->
-                XaeroWaypointBridge.apply(payload)));
+                ClientMapIntegrations.applyWaypoint(payload)));
         event.register(GeneratedMod.DISPATCH_STATION_MENU.get(), DispatchStationScreen::new);
         event.register(GeneratedMod.FREIGHT_MANIFEST_MENU.get(), FreightManifestScreen::new);
         event.register(GeneratedMod.CUSTOM_ORDER_TICKET_MENU.get(), CustomOrderTicketScreen::new);
@@ -152,6 +153,10 @@ public final class ClientModEvents {
     public static void registerItemProperties(FMLClientSetupEvent event) {
         PonderIndex.addPlugin(new AeroFreightPonderPlugin());
         event.enqueueWork(() -> {
+            net.neoforged.fml.ModList.get().getModContainerById(GeneratedMod.MOD_ID).ifPresent(container ->
+                    container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
+                            (net.neoforged.neoforge.client.gui.IConfigScreenFactory)
+                                    (mod, parent) -> new MapSourceSettingsScreen(parent)));
             ItemProperties.register(GeneratedMod.FREIGHT_COMPASS.get(),
                     ResourceLocation.withDefaultNamespace("angle"),
                     new CompassItemPropertyFunction((level, stack, entity) -> {

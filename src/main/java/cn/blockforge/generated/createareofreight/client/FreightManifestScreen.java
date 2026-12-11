@@ -172,7 +172,7 @@ public final class FreightManifestScreen extends CursorPreservingContainerScreen
         super.renderBackground(graphics, mouseX, mouseY, partialTick);
         if (mapWidth > 0) {
             routeMap.setOrigin(playerMapPosition(partialTick));
-            routeMap.render(graphics, font, minecraft, mouseX, mouseY, interfaceScale(), guiTheme());
+            routeMap.render(graphics, font, minecraft, mouseX, mouseY, interfaceScale(), partialTick, guiTheme());
         }
     }
 

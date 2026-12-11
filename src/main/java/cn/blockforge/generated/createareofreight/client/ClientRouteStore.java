@@ -152,7 +152,7 @@ final class ClientRouteStore {
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         RouteMapClient.clear();
-        XaeroStationMap.clear();
+        ClientMapIntegrations.clearTerrain();
         flushPending();
     }
 

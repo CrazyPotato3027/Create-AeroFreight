@@ -133,7 +133,7 @@ Place a Freight Compass in the slot for the corresponding order in the Freight M
 
 Hold a bound compass and **Shift-right-click** to clear its target. The compass can also work with supported navigation devices.
 
-With a compatible Xaero map mod installed, you can also use the order's waypoint creation function.
+The client Mod List → Create: AeroFreight → Configure screen lets you independently choose a terrain provider and a waypoint provider: Auto (Xaero first), Xaero, Diorama, or Disabled. Xaero World Map 1.43.0+ supplies terrain; Xaero Minimap supplies waypoints. Diorama 0.13.0+ supplies both using its addon API, including its angled map projection. No map mod is required on the server. Unavailable terrain falls back to the route grid. At extremely distant zoom levels outside Diorama’s supported range, the grid keeps the full route visible.
 
 ### Order Tickets
 
@@ -432,7 +432,7 @@ This guide reflects the current implementation. Servers and modpacks may change 
 
 手持已绑定的指南针，**Shift＋右键**可清除定位。指南针也可配合相关导航设备使用。
 
-安装兼容的 Xaero 地图模组后，还可以使用订单的创建路径点功能。
+在客户端「模组 → 机械动力：航空货运 → 配置」中，可独立选择航线图瓦片来源与路径点来源：自动（优先 Xaero）、Xaero、Diorama 或关闭。Xaero 世界地图 1.43.0 及以上版本提供瓦片，Xaero 小地图提供路径点；Diorama 0.13.0 及以上版本通过官方附属接口提供两种功能，并保留其倾斜地图投影。服务端无需安装地图模组。瓦片不可用时回退为棋盘背景；超出 Diorama 可显示缩放范围时，同样以棋盘背景保留完整航线。
 
 ### 订单券
 

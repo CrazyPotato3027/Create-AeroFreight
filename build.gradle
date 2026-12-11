@@ -51,7 +51,18 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 def referenceLock = new groovy.json.JsonSlurper().parse(file('gradle/reference-libs.json'))
 def referenceLibraries = referenceLock.findAll { it.classpath }.collect { file("libs/reference/${it.file}") }
 
+repositories {
+    maven {
+        name = 'Diorama'
+        url = 'https://sunkenintime.github.io/diorama/maven'
+        content { includeGroup 'dev.diorama' }
+    }
+}
+
 dependencies {
+    // Optional client API; never bundle it in AeroFreight.
+    def localDioramaApi = file('libs/reference/diorama-api-1.0.0-alpha.2.jar')
+    compileOnly(localDioramaApi.exists() ? files(localDioramaApi) : 'dev.diorama:diorama-api:1.0.0-alpha.2')
     compileOnly files(referenceLibraries)
 }
 
@@ -201,6 +212,7 @@ tasks.named('jar') {
 // 无额外测试框架依赖的快速回归套件。测试直接使用 JDK 21 源文件模式，
 // 可以抽取纯算法或检查源码契约，并随每次 build 自动执行。
 def regressionScripts = [
+        'tests/RouteMapProjectionRegression.java',
         'tests/TractorMechanicsRegression.java',
         'tests/BlazeBurnerFreightStateRegression.java',
         'tests/ExtensionApiRegression.java',

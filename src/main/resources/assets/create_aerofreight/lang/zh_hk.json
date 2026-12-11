@@ -2580,5 +2580,16 @@
   "screen.create_aerofreight.economy.details": "查看貨幣詳情",
   "message.create_aerofreight.economy_insufficient": "餘額不足，無法接取該訂單。",
   "message.create_aerofreight.economy_unavailable": "貨幣結算暫不可用。",
-  "message.create_aerofreight.economy_pending": "有一筆貨幣交易待處理。"
+  "message.create_aerofreight.economy_pending": "有一筆貨幣交易待處理。",
+  "screen.create_aerofreight.map_settings.title": "地圖聯動設定",
+  "screen.create_aerofreight.map_settings.tiles": "航線圖圖塊來源",
+  "screen.create_aerofreight.map_settings.waypoints": "訂單路徑點來源",
+  "screen.create_aerofreight.map_settings.source.auto": "自動選擇",
+  "screen.create_aerofreight.map_settings.source.xaero": "Xaero",
+  "screen.create_aerofreight.map_settings.source.diorama": "Diorama",
+  "screen.create_aerofreight.map_settings.source.none": "關閉",
+  "screen.create_aerofreight.map_settings.hint": "自動模式優先使用 Xaero；來源無法使用時安全回退。",
+  "screen.create_aerofreight.map_settings.available_tiles": "圖塊：%s",
+  "screen.create_aerofreight.map_settings.available_waypoints": "路徑點：%s",
+  "message.create_aerofreight.waypoint_unavailable": "無法建立訂單路徑點，請在模組設定中檢查路徑點來源。"
 }
